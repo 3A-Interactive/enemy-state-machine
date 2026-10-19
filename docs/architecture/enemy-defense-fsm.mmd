@@ -1,0 +1,19 @@
+stateDiagram-v2
+    direction TB
+
+    [*] --> Inactive
+
+    Inactive --> Observing: RoundStarted
+    Observing --> Inactive: RoundEnded / Disconnect
+    Recovering --> Inactive: RoundEnded / Disconnect
+
+    Observing --> Reacting: Attack Started / DefenseCommand
+    Reacting --> Blocking: reactionDelay elapsed
+    Reacting --> Hit: Hit before block window
+    Reacting --> Recovering: Cancelled or Missed
+
+    Blocking --> Recovering: Blocked, Missed or Attack Ended
+    Blocking --> Hit: Hit
+
+    Hit --> Recovering: hitReaction elapsed
+    Recovering --> Observing: recovery elapsed
