@@ -18,13 +18,13 @@ flowchart TB
         K[Ekrandaki kılıç hareketi]
         D[Attack Detector]
         R[Round Manager]
-        TestSrc["Test Doubles / Mock Kaynak"]
     end
 
     subgraph AI["Düşman Savunma AI Modülü (Atakan)"]
         Tracker[Player Pattern Tracker]
         Strategy[Defense Decision Strategy]
         FSM[Enemy Defense FSM]
+        TestSrc["AI Tests / Test Doubles / Replay Input"]
 
         Tracker -->|Örüntü Profili| Strategy
         Strategy -->|DefenseCommand| FSM
@@ -137,4 +137,9 @@ EnemyDefense/
   Adaptation/    PlayerPatternTracker
   Integration/   EnemyDefenseController, DefenseAnimationAdapter
   Configuration/ DefenseSettings
+  Tests/EditMode/ FSM, açı, karar stratejisi ve örüntü testleri
 ```
+
+`Tests/EditMode` ve test doubles Atakan'ın sorumluluğundadır. Bunlar Unity Test
+Framework ile çalışır; Yiğit/Latif'in oyun sahnesi veya gerçek telefon bağlantısı
+hazır olmadan AI çekirdeğini doğrular.

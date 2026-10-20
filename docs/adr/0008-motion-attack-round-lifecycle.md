@@ -17,8 +17,10 @@ yinelenen ağ mesajları oyun state'ini bozabilir.
 
 - Oyuncu/kamera açısından `0°` sağ/doğudur; pozitif açı saat yönünün tersine
   artar. `90°` üst/kuzey, `180°` sol/batı ve `270°` alt/güneydir.
-- Telefonun ekran yüzünün sağa baktığı nötr tutuş desteklenir. Cihaz eksenleri
-  başlangıç kalibrasyonundan sonra kullanıcı koordinatına dönüştürülür.
+- Nötr tutuşta oyuncunun kolu doğal biçimde aşağıdadır; telefon kalp merkezinin
+  altında bulunur, ekran yüzü oyuncunun sağına bakar ve sanal kılıç `270°` aşağı
+  yönüne eşlenir. Cihaz eksenleri bu başlangıç kalibrasyonundan sonra kullanıcı
+  koordinatına dönüştürülür.
 - Telefon zaman damgalı hareket verisi gönderir. Unity bu veriyi kılıca uygular;
   PC'deki `AttackDetector` saldırı evrelerini üretir.
 - `attackId`, hareket başlangıç eşiğini geçtiğinde üretilir. Temas anında yeni
@@ -62,7 +64,7 @@ yinelenen ağ mesajları oyun state'ini bozabilir.
 
 - Sağdan sola tek savuruş tam olarak bir `attackId` üretmelidir.
 - Aynı savuruşun iki collider teması yalnızca bir dövüş sonucu oluşturmalıdır.
-- Telefon ekranı sağa bakarken kalibrasyondan sonra sekiz test yönü beklenen açı
-  ve sektöre dönüşmelidir.
+- Telefon kalbin altında, ekranı sağa ve sanal kılıç `270°` aşağı bakarken yapılan
+  kalibrasyondan sonra sekiz test yönü beklenen açı ve sektöre dönüşmelidir.
 - Yinelenen `StartRequested` iki aktif tur oluşturmamalıdır.
 - Bağlantı koptuğunda açık saldırı iptal edilmeli ve AI güvenli duruma geçmelidir.

@@ -6,8 +6,7 @@
 
 ## Bağlam
 
-Projenin ana amacı telefonun düşük gecikmeli uzaktan kılıç kontrolcüsü olduğunu
-göstermektir. Saldıran düşman, iki yönlü tam dövüş ve çevrim içi öğrenen sinir ağı
+Projenin ana amacı telefonun düşük gecikmeli uzaktan kılıç kontrolcüsü olarak kullanarak bir dövüş oyunu geliştirmektir. Savunan düşman iki yönlü tam dövüş ve çevrim içi öğrenen sinir ağı
 bu amacı gölgeleyip teslim riskini artırır.
 
 ## Karar
@@ -20,6 +19,7 @@ vermeye çalıştığı tek kişilik skor deneyimi olacaktır. Düşman oyuncuya
 - Süresiz serbest dövüş.
 - Düşmanın hem saldırdığı hem savunduğu tam dövüş.
 - Kalıcı oyuncu profiliyle oturumlar arası öğrenme.
+sonraki aşamalarda eklenebilir.
 
 ## Sonuçlar
 

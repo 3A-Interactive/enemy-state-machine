@@ -2,18 +2,20 @@ stateDiagram-v2
     direction TB
 
     [*] --> Inactive
+    Inactive --> RoundActive: RoundStarted
+    RoundActive --> Inactive: RoundEnded / Disconnect
 
-    Inactive --> Observing: RoundStarted
-    Observing --> Inactive: RoundEnded / Disconnect
-    Recovering --> Inactive: RoundEnded / Disconnect
+    state RoundActive {
+        [*] --> Observing
 
-    Observing --> Reacting: Attack Started / DefenseCommand
-    Reacting --> Blocking: reactionDelay elapsed
-    Reacting --> Hit: Hit before block window
-    Reacting --> Recovering: Cancelled or Missed
+        Observing --> Reacting: DefenseCommand
+        Reacting --> Blocking: reactionDelay elapsed
+        Reacting --> Hit: CombatResult.Hit
+        Reacting --> Recovering: Attack Cancelled / Missed
 
-    Blocking --> Recovering: Blocked, Missed or Attack Ended
-    Blocking --> Hit: Hit
+        Blocking --> Recovering: Blocked / Missed / Attack Ended / block window elapsed
+        Blocking --> Hit: CombatResult.Hit
 
-    Hit --> Recovering: hitReaction elapsed
-    Recovering --> Observing: recovery elapsed
+        Hit --> Recovering: hitReaction elapsed
+        Recovering --> Observing: recovery elapsed
+    }

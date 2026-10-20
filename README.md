@@ -38,13 +38,13 @@ flowchart TB
         K[Ekrandaki kılıç hareketi]
         D[Attack Detector]
         R[Unity Round Manager]
-        TestSrc["Test Doubles / Mock Saldırı Kaynağı"]
     end
 
     subgraph AI["Düşman Savunma AI Modülü (Atakan)"]
         Tracker[Player Pattern Tracker]
         Strategy[Defense Decision Strategy]
         FSM[Enemy Defense FSM]
+        TestSrc["AI Tests / Test Doubles / Replay Input"]
 
         Tracker -->|Örüntü Profili| Strategy
         Strategy -->|DefenseCommand| FSM
@@ -78,7 +78,8 @@ Sorumluluk ayrımı:
 
 | Parça | Sorumluluk |
 |---|---|
-| AI sözleşmeleri, açı standardı, karar stratejisi, FSM, örüntü takibi ve AI testleri | Atakan |
+| AI sözleşmeleri, açı standardı, karar stratejisi, FSM ve örüntü takibi | Atakan |
+| Unity Edit Mode AI testleri, test doubles ve kayıt oynatma girdileri | Atakan |
 | Telefon arayüzü ve telefon-PC bağlantısı | Enes |
 | Sensör okuma, kalibrasyon ve hareket paketleri | Alkan |
 | Unity kılıcı, gerçek `AttackDetector`, animasyon ve `CombatResolver` entegrasyonu | Yiğit ve Latif; AI sınırı Atakan ile birlikte doğrulanır |
@@ -106,10 +107,13 @@ Pozitif açı saat yönünün tersine artar ve bütün değerler `[0, 360)` aral
 getirilir. Unity UI veya cihaz eksenleri farklıysa düzeltme giriş adaptöründe
 yapılır; FSM ham ekran/jiroskop eksenlerini bilmez.
 
-Telefonun ekran yüzünün oyuncunun sağına bakması geçerli başlangıç tutuşudur.
-Oyuncu bu pozda **Kalibre Et** seçeneğini kullanır; sonraki hareketler bu nötr poza
-göre hesaplanır. Böylece farklı telefonların sensör eksenleri ve küçük tutuş
-farkları savunma koduna sızmaz. Uygulama ekran yönünü oyun sırasında kilitlemelidir.
+Nötr kılıç tutuşunda oyuncu kolunu doğal biçimde salar; telefon kalp merkezinin
+altında, sanal kılıç aşağıyı gösterecek şekilde `270°` konumundadır. Telefonun ekran
+yüzü oyuncunun sağına bakmaya devam eder. Oyuncu bu pozda **Kalibre Et** seçeneğini
+kullanır. Sensör için bu poz göreli sıfırdır; Unity adaptörü bu sıfırı görsel kılıcın
+`270°` başlangıç açısına eşler. Böylece farklı telefonların sensör eksenleri ve küçük
+tutuş farkları savunma koduna sızmaz. Uygulama ekran yönünü oyun sırasında
+kilitlemelidir.
 
 `swingAngle`, kılıcın hareket ettiği yönü; `incomingAngle`, saldırının düşmana
 geldiği tarafı anlatır. Örneğin kılıç ekranın sağından sola ilerliyorsa hareket
@@ -162,21 +166,23 @@ stateDiagram-v2
     direction TB
 
     [*] --> Inactive
+    Inactive --> RoundActive: RoundStarted
+    RoundActive --> Inactive: RoundEnded / Disconnect
 
-    Inactive --> Observing: RoundStarted
-    Observing --> Inactive: RoundEnded / Disconnect
-    Recovering --> Inactive: RoundEnded / Disconnect
+    state RoundActive {
+        [*] --> Observing
 
-    Observing --> Reacting: Attack Started / DefenseCommand
-    Reacting --> Blocking: reactionDelay elapsed
-    Reacting --> Hit: Hit before block window
-    Reacting --> Recovering: Cancelled or Missed
+        Observing --> Reacting: DefenseCommand
+        Reacting --> Blocking: reactionDelay elapsed
+        Reacting --> Hit: CombatResult.Hit
+        Reacting --> Recovering: Attack Cancelled / Missed
 
-    Blocking --> Recovering: Blocked, Missed or Attack Ended
-    Blocking --> Hit: Hit
+        Blocking --> Recovering: Blocked / Missed / Attack Ended / block window elapsed
+        Blocking --> Hit: CombatResult.Hit
 
-    Hit --> Recovering: hitReaction elapsed
-    Recovering --> Observing: recovery elapsed
+        Hit --> Recovering: hitReaction elapsed
+        Recovering --> Observing: recovery elapsed
+    }
 ```
 
 Strategy **hangi sektörün ve tepki süresinin seçileceğine**, FSM ise seçilen
@@ -190,6 +196,11 @@ tek başına yeterli değildir. Yiğit proje oluşturduktan sonra
 `ProjectSettings/ProjectVersion.txt` içindeki tam sürüm (örneğin
 `6000.5.11f1`) bütün ekip tarafından kullanılmalıdır. Projeyi farklı bir ana veya
 yama sürümünde açıp yükseltme işlemi yalnızca ekip kararıyla yapılır.
+
+AI çekirdeği ayrı bir harici `.NET` projesinde değil, Unity projesindeki saf C#
+assembly'sinde tutulur. FSM ve karar testleri Atakan'ın sahip olduğu Unity Edit Mode
+test assembly'sinde; Animator, collider ve zaman entegrasyonu daha sonra Play Mode
+testlerinde çalıştırılır.
 
 ## MVP kuralları
 

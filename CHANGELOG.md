@@ -15,6 +15,13 @@ yaklaşımını temel alır.
 - Faz rehberi Atakan'ın düşman savunma sorumluluğuna göre daraltıldı; diğer ekip işleri dış bağımlılık olarak işaretlendi.
 - Prompt örnekleri yerine FSM tasarımı, küçük adımlarla uygulama, test, hata ayıklama ve öğrenme kontrolü odaklı geliştirme rehberi eklendi.
 - README yalnızca düşman savunma AI deposunu tarif edecek şekilde daraltıldı; veri akışı, açı standardı, saldırı/tur yaşam döngüsü ve Mermaid FSM diyagramı eklendi.
+- Nötr telefon tutuşu kalp merkezinin altında, ekran sağa ve sanal kılıç `270°` aşağı bakacak biçimde netleştirildi.
+- AI testleri, test doubles ve kayıt oynatma girdilerinin Atakan'a ait olduğu mimari diyagramlarda belirtildi.
+
+### Changed
+
+- `RoundActive` birleşik state'i geri getirildi; tur bitişi veya bağlantı kopması tüm savunma state'lerini güvenli biçimde keser.
+- FSM geçişleri `DefenseCommand`, `CombatResult` ve blok penceresi süresiyle tutarlı hale getirildi.
 - Mimari akış şeması güncellendi: `PlayerPatternTracker`, `Animator Adapter`, tur sıfırlama döngüsü ve alt sistem sınırları (`Mobil`, `Unity`, `AI`) şemaya eklendi; Mermaid yerleşim bozukluğu giderildi.
 
 ### Decisions
