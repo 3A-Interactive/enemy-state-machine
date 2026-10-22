@@ -34,14 +34,14 @@ flowchart TB
         B[Telefondaki Başlat / Bitir]
     end
 
-    subgraph UnityCore["Unity Algılama & Tur Otoritesi (Yiğit / Latif)"]
+    subgraph UnityCore["Unity Kılıç & Tur Otoritesi (Yiğit / Latif)"]
         M[Unity Sword Motion Adapter]
         K[Ekrandaki kılıç hareketi]
-        D[Attack Detector]
         R[Unity Round Manager]
     end
 
     subgraph AI["Düşman Savunma AI Modülü (Atakan)"]
+        D[Attack Detector]
         Tracker[Player Pattern Tracker]
         Strategy[Defense Decision Strategy]
         FSM[Enemy Defense FSM]
@@ -62,7 +62,7 @@ flowchart TB
     R -->|Tur Sıfırlama| Tracker
 
     %% Saldırı hattı
-    P --> M --> K --> D
+    P --> M --> K -->|Kılıç yönü x, y, z + saplama sinyali| D
     D -->|AttackEvent| Tracker
     D -->|AttackEvent| Strategy
     TestSrc -.->|Sahte AttackEvent| Strategy
@@ -79,11 +79,11 @@ Sorumluluk ayrımı:
 
 | Parça | Sorumluluk |
 |---|---|
-| AI sözleşmeleri, açı standardı, karar stratejisi, FSM ve örüntü takibi | Atakan |
+| AI sözleşmeleri, açı standardı, saldırı algılama (`AttackDetector`), karar stratejisi, FSM ve örüntü takibi | Atakan |
 | Unity Edit Mode AI testleri, test doubles ve kayıt oynatma girdileri | Atakan |
 | Telefon arayüzü ve telefon-PC bağlantısı | Enes |
 | Sensör okuma, kalibrasyon ve hareket paketleri | Alkan |
-| Unity kılıcı, gerçek `AttackDetector`, animasyon ve `CombatResolver` entegrasyonu | Yiğit ve Latif; AI sınırı Atakan ile birlikte doğrulanır |
+| Unity kılıcı ve hareket örnekleri, animasyon ve `CombatResolver` entegrasyonu | Yiğit ve Latif; AI sınırı Atakan ile birlikte doğrulanır |
 | Turun gerçek zamanlayıcısı, skor ve oyun akışı | Yiğit ve Latif |
 
 Atakan diğer sistemlerin gerçek uygulamasını beklemeden sahte hareket, saldırı,

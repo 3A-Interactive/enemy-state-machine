@@ -8,6 +8,7 @@
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /TestResults/
+/TestResults*.xml
 
 # IDE tarafından üretilen proje dosyaları
 *.csproj

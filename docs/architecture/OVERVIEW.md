@@ -13,14 +13,14 @@ flowchart TB
         B[Telefondaki Başlat / Bitir]
     end
 
-    subgraph UnityCore["Unity Algılama & Tur Otoritesi (Yiğit / Latif)"]
+    subgraph UnityCore["Unity Kılıç & Tur Otoritesi (Yiğit / Latif)"]
         M[Sword Motion Adapter]
         K[Ekrandaki kılıç hareketi]
-        D[Attack Detector]
         R[Round Manager]
     end
 
     subgraph AI["Düşman Savunma AI Modülü (Atakan)"]
+        D[Attack Detector]
         Tracker[Player Pattern Tracker]
         Strategy[Defense Decision Strategy]
         FSM[Enemy Defense FSM]
@@ -41,7 +41,7 @@ flowchart TB
     R -->|Tur Sıfırlama| Tracker
 
     %% Saldırı hattı
-    P --> M --> K --> D
+    P --> M --> K -->|Kılıç yönü x, y, z + saplama sinyali| D
     D -->|AttackEvent| Tracker
     D -->|AttackEvent| Strategy
     TestSrc -.->|Sahte AttackEvent| Strategy
@@ -63,6 +63,12 @@ AttackEvent → PlayerPatternTracker → DefenseDecisionStrategy
 ```
 
 ## Atakan'ın bileşenleri
+
+### Attack Detector
+
+Yiğit'in her karede verdiği kılıç yönünden (x, y, z) savuruşları çıkarır: başlangıç/bitiş
+eşikleri, `attackId`, saldırı evreleri, açı, hız ve güven. Saplamayı Yiğit tarafı ivmeden
+algılar; Detector bu sinyali saldırıya çevirir (ADR-0012).
 
 ### Player Pattern Tracker
 
@@ -87,7 +93,7 @@ ayrıntılarını bilmez.
 
 | Harici sistem | Sağlaması gereken | Beklenen ekip |
 |---|---|---|
-| Attack Detector | Kılıç hareketinden `AttackEvent` | Unity kılıç ekibi; sözleşme Atakan ile doğrulanır |
+| Sword Motion Adapter | Her karede kılıç yönü (x, y, z) ve saplama sinyali (ADR-0012) | Yiğit |
 | Round Manager | Tur olayları | Yiğit ve Latif |
 | Combat Resolver | `Blocked`, `Hit`, `Missed` | Yiğit ve Latif |
 | Animator Adapter | State/sektöre uygun görsel | Yiğit ve Latif |
@@ -138,11 +144,13 @@ Runtime/                       EnemyDefense.Runtime (UnityEngine referansı kapa
   Domain/        ✓ AttackEvent, AttackPhase, AttackDirectionSector, DefenseAction,
                    DefenseCommand, CombatResult, CombatOutcome
   Configuration/ ✓ DefenseTimingConfig
-  FSM/             StateMachine ve savunma state'leri (A1)
+  Timing/        ✓ IClock
+  FSM/           ✓ EnemyDefenseFsm, DefenseState, TransitionReason, StateTransition (A1)
+  Detection/       AttackDetector (AD)
   Decision/        DirectDefenseStrategy, AdaptiveDefenseStrategy (A2, A5)
   Adaptation/      PlayerPatternTracker (A4)
 Integration/                   Unity bileşenleri; ayrı, UnityEngine kullanan assembly (A3)
-Tests/Editor/    ✓ Edit Mode testleri ve test doubles (FakeAttackSource)
+Tests/Editor/    ✓ Edit Mode testleri ve test doubles (FakeAttackSource, FakeClock)
 ```
 
 `Tests/EditMode` ve test doubles Atakan'ın sorumluluğundadır. Bunlar Unity Test

@@ -3,6 +3,8 @@
 - Tarih: 2026-10-19
 - Durum: Accepted
 - Karar sahipleri: Atakan
+- Genişletme: [ADR-0011](0011-predictive-round-adaptation.md) sıra, hasar ve fake
+  sayaçlarını, hazırlık duruşunu ve yanlış tahmin cezasını ekler.
 
 ## Bağlam
 

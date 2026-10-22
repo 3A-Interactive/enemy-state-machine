@@ -3,6 +3,8 @@
 - Tarih: 2026-10-19
 - Durum: Accepted
 - Karar sahipleri: Atakan ve 3A Interactive
+- Revizyon: 2026-10-22 — saldırı yorumlayıcı (Attack Detector) Atakan'a geçti
+  ([ADR-0012](0012-attack-detector-ownership.md)).
 
 ## Bağlam
 
@@ -12,10 +14,11 @@ gelmemelidir. Belirsiz sahiplik işi büyütür ve çift geliştirmeye yol açar
 
 ## Karar
 
-Atakan yalnızca düşman savunma FSM'i, savunma karar stratejileri, oyuncu örüntüsü
-takibi, adaptasyon ve bu modülün test/debug araçlarından sorumludur.
+Atakan yalnızca saldırı algılama (Attack Detector), düşman savunma FSM'i, savunma karar
+stratejileri, oyuncu örüntüsü takibi, adaptasyon ve bu modülün test/debug araçlarından
+sorumludur.
 
-Atakan mobil bağlantı, sensör okuma, oyuncu kılıcı, saldırı yorumlayıcı uygulaması,
+Atakan mobil bağlantı, sensör okuma, oyuncu kılıcı ve kılıç hareket örnekleri,
 animasyon içeriği, temas/hasar/skor ve tur sayacını uygulamaz. Bu sistemler sözleşmeli
 olaylar sağlar; Atakan geliştirme sırasında test doubles kullanır.
 

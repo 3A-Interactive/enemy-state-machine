@@ -254,6 +254,7 @@ docs(adr): record sector boundary decision
 |---|---|
 | A0 | Veri sözleşmesi, enum, immutable veri ve modül sınırı |
 | A1 | FSM, state transition, composition ve zaman yönetimi |
+| AD | Sinyal eşikleri, histerezis, sakinleşme süresi ve yumuşatma |
 | A2 | Vektör, açı, `atan2`, normalizasyon ve histerezis |
 | A3 | Unity yaşam döngüsü, event, adapter ve Animator sınırı |
 | A4 | Ağırlıklı sayaç, moving average, decay ve güven değeri |

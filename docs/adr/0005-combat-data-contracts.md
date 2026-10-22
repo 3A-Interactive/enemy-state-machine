@@ -6,6 +6,10 @@
 - Revizyon: 2026-10-21 — alan türleri ve birimleri kesinleştirildi;
   `DefenseCommand` içine `action` eklendi; `CombatResult`, `EnemyKnockedOut` ve
   `DefenseTimingConfig` tanımlandı. Henüz bu sözleşmeye bağlı kod yoktu.
+- Revizyon: 2026-10-22 — `AttackEvent`'in üreticisi Atakan'ın Attack Detector'ı oldu
+  (ADR-0012). Zaman ve sıra alanlarını artık Detector doldurur.
+- Revizyon: 2026-10-22 — `AttackEvent`'e `attackType` eklendi; `DefenseCommand.incomingSector`
+  saplamada boş olur ([ADR-0013](0013-stab-attack.md)).
 
 ## Bağlam
 
@@ -33,17 +37,17 @@ swingAngle          : float   kılıcın hareket açısı, [0, 360)
 incomingAngle       : float   saldırının hedefe geliş açısı, [0, 360)
 speed               : float   normalize hız, 0..1
 confidence          : float   yorumlamanın güveni, 0..1
-sourceTimestampMs   : long    telefonun monotonik saati; kayıt oynatma ve sıra için
-receivedTimestampMs : long    Unity'nin alım zamanı; yalnızca teşhis için
-sequenceNumber      : long    hareket paketinin sıra numarası
+sourceTimestampMs   : long    saldırıyı oluşturan hareket örneğinin Detector saatiyle zamanı
+receivedTimestampMs : long    olayın yayımlandığı an (Detector saati); teşhis için
+sequenceNumber      : long    Detector'ın hareket örneği sayacı; kayıt oynatma sırası için
 ```
 
 `incomingSector` girdi sözleşmesinde bulunmaz. Düşman modülü sürekli
 `incomingAngle` değerinden sekiz `AttackDirectionSector` değerini, ardından
 `GuardLeft | GuardRight | GuardUp | Dodge` eylemini kendisi üretir (ADR-0003).
 
-`sequenceNumber` asıl olarak hareket paketlerini okuyan Unity tarafının sorumluluğudur;
-AI saldırı sırasını `attackId` ve evre sırasıyla izler.
+Yiğit tarafı zaman damgası ve sıra numarası sağlamaz; bu alanlar Detector tarafından
+doldurulur (ADR-0012). Savunma kararı saldırı sırasını `attackId` ve evre sırasıyla izler.
 
 ### `DefenseCommand` (strateji → FSM)
 
@@ -102,7 +106,7 @@ dövüş katmanı FSM'in `KnockedOut → Observing` geçişini dinleyerek canı 
 ### Olumlu
 
 - Sensör yorumlama ve düşman kararı ayrılır.
-- Klavye, kayıt oynatma ve telefon aynı saldırı olayını üretebilir.
+- Otomatik testler, kayıt oynatma ve telefon aynı saldırı olayını üretebilir.
 - Alan adlarındaki `Ms` eki birimi okunur kılar.
 - FSM oyun kurallarını (hasar, can) bilmeden test edilebilir.
 

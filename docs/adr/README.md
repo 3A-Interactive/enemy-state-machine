@@ -24,6 +24,9 @@ zamanda kronolojik karar günlüğüdür.
 | [0008](0008-motion-attack-round-lifecycle.md) | 2026-10-19 | Accepted | Hareket koordinatı, saldırı kimliği ve tur otoritesi |
 | [0009](0009-event-handling-and-timing.md) | 2026-10-21 | Accepted | Savunma olaylarının işlenmesi ve zaman kaynağı |
 | [0010](0010-unity-host-project-and-package.md) | 2026-10-21 | Accepted | Unity 6000.6.6f1 host projesi ve yerel UPM paketi |
+| [0011](0011-predictive-round-adaptation.md) | 2026-10-22 | Proposed | Tahmine dayalı tur içi adaptasyon: dört sayaç ve hazırlık duruşu |
+| [0012](0012-attack-detector-ownership.md) | 2026-10-22 | Accepted | Attack Detector Atakan'a geçti; Yiğit kılıç yönünü ve saplama sinyalini sağlar |
+| [0013](0013-stab-attack.md) | 2026-10-22 | Accepted | Saplama saldırısı: `attackType` alanı, MVP'de `Dodge` ile cevap |
 
 ## Yeni ADR ekleme
 

@@ -7,6 +7,10 @@ uygulama görevi değildir. Gerekli bağlantılar **Dış bağımlılık** olara
 ## Atakan'ın teslim edeceği sistem
 
 ```text
+Kılıç yönü + saplama sinyali (Yiğit)
+    ↓
+AttackDetector
+    ↓
 AttackEvent
     ↓
 PlayerPatternTracker
@@ -22,6 +26,7 @@ DefenseStateChanged / BlockWindowChanged
 
 Atakan'ın sorumlulukları:
 
+- Kılıç hareket örneklerinden saldırıyı algılamak (`AttackDetector`, ADR-0012).
 - Düşmanın savunma durumları ve geçiş kuralları.
 - Saldırıya göre savunma sektörü seçimi.
 - Tepki, aktif blok ve toparlanma zamanlaması.
@@ -34,7 +39,7 @@ Atakan'ın sorumluluğunda olmayanlar:
 - Telefon uygulaması ve socket bağlantısı — **Enes'ten bekleniyor.**
 - Jiroskop/ivmeölçer ve kalibrasyon — **Alkan'dan bekleniyor.**
 - Sensör hareket paketleri — **Alkan'dan bekleniyor.**
-- Kılıç hareketinden güvenilir `AttackEvent` üretimi — **Unity kılıç ekibinden bekleniyor; AI sözleşmesini Atakan tanımlıyor.**
+- Her karede kılıç yönü (x, y, z) ve ivmeden algılanan saplama sinyali — **Yiğit'ten bekleniyor (ADR-0012).**
 - Arena, oyuncu ve kılıç — **Yiğit ve Latif'ten bekleniyor.**
 - Animasyon, collider ve blok/hasar/ıska sonucu — **Yiğit ve Latif'ten bekleniyor.**
 - 60 saniyelik sayaç ve skor — **Yiğit ve Latif'ten bekleniyor.**
@@ -70,7 +75,7 @@ durumda bozulacağını açıklayabildiğinde tamamlanır.
 
 **Dış bağımlılık**
 
-- Alkan hareket paketinin, Unity kılıç ekibi `AttackEvent` üretiminin uygulanabilirliğini onaylar.
+- Alkan hareket paketini, Yiğit kılıç hareket örneklerinin formatını onaylar.
 - Yiğit/Latif `DefenseCommand` ve state bildirimlerini nasıl tüketeceklerini onaylar.
 
 **Çıkış kapısı**
@@ -103,7 +108,7 @@ durumda bozulacağını açıklayabildiğinde tamamlanır.
 | Guarding | Saldırı sonuçlandı veya pencere doldu | Recovering |
 | Dodging | Kaçınma bitti veya saldırı sonuçlandı | Recovering |
 | Recovering | Toparlanma bitti | Observing |
-| Aktif durumlar | Can sıfırlandı | KnockedOut |
+| Aktif durumlar | EnemyKnockedOut | KnockedOut |
 | KnockedOut | Yeniden doğma süresi doldu | Observing |
 | Aktif durumlar | RoundEnded / Disconnect | Inactive |
 
@@ -114,6 +119,38 @@ durumda bozulacağını açıklayabildiğinde tamamlanır.
 - FSM sabit zaman adımlarıyla Unity görselleri olmadan sınanabiliyor.
 - İzinli geçişlerin testleri var.
 - Atakan bir saldırıyı state ve zaman değerleriyle anlatabiliyor.
+
+## Faz AD — Saldırı algılama (Attack Detector)
+
+Bu faz ADR-0012 ile eklendi. Numara kaydırmamak için `AD` olarak adlandırıldı; A1'den
+sonra, A2 ile paralel yürütülebilir. Gerçek eşik ayarı kayıtlı telefon verisi gerektirir.
+
+**Öğrenme hedefi:** Gürültülü sürekli sinyalden ayrık olaylar çıkarmak: eşik, histerezis,
+sakinleşme süresi ve yumuşatma.
+
+**Atakan'ın işleri**
+
+- ADR-0012'deki eksen ve saplama süresi varsayımlarını ilk gerçek kayıtla doğrulamak.
+- Ayrı başlangıç ve bitiş eşikleriyle saldırının başlangıcını ve bitişini bulmak.
+- Kısa sakinleşme süresiyle tek savuruşun ikiye bölünmesini önlemek.
+- `attackId` üretmek; `Started`, `Active`, `Ended` ve `Cancelled` evrelerini yayımlamak.
+- Hareketten `swingAngle`, `incomingAngle`, `speed` ve `confidence` hesaplamak.
+- Yiğit'ten gelen saplama sinyalini saldırıya çevirmek; hedef yüksekliğini o andaki yönden
+  hesaplamak.
+- Sentetik hareket dizileri ve kayıtlı telefon verisiyle test etmek.
+
+**Dış bağımlılık**
+
+- Hareket örnekleri ve formatı **Yiğit'ten beklenir.**
+- Gerçek kayıtlar **Enes'in uygulamasıyla** alınır.
+
+**Çıkış kapısı**
+
+- Tek savuruş tam olarak bir `attackId` üretiyor.
+- Eşiğin altındaki titreşim saldırı üretmiyor; kısa hız düşüşü saldırıyı bölmüyor.
+- Kayıtlı savuruş ve saplamalar doğru sayıda ve doğru türde saldırıya dönüşüyor.
+- Atakan bir hareket kaydını örnek örnek izleyip saldırının neden başladığını ve
+  bittiğini açıklayabiliyor.
 
 ## Faz A2 — Temel savunma kararı
 
@@ -130,7 +167,7 @@ durumda bozulacağını açıklayabildiğinde tamamlanır.
 - Hız, güven ve saldırı evresinden tepki süresi hesaplamak.
 - Aynı `attackId` için ikinci kararın FSM'i yeniden başlatmasını engellemek.
 
-**Dış bağımlılık:** Gerçek açı, hız, güven ve saldırı kimliği saldırı yorumlayıcıdan beklenir; Atakan sahte olay kullanır.
+**Dış bağımlılık:** Yok. Gerçek açı, hız, güven ve saldırı kimliği Faz AD'deki Attack Detector'dan gelir; o hazır olana kadar sahte olay kullanılır.
 
 **Çıkış kapısı**
 
@@ -257,8 +294,8 @@ durumda bozulacağını açıklayabildiğinde tamamlanır.
 | Beklenen | Kimden? | Atakan beklerken ne kullanacak? |
 |---|---|---|
 | Zaman damgalı hareket paketi | Alkan | Kaydedilmiş/sahte hareket |
-| Normalleştirilmiş saldırı olayı | Unity kılıç ekibi; sözleşme Atakan'dan | Sahte `AttackEvent` |
-| Canlı telefon bağlantısı | Enes | Klavye/kayıt girdisi |
+| Kılıç yönü (x, y, z) ve saplama sinyali | Yiğit | Sentetik yön dizileri ve Enes'in uygulamasıyla alınan kayıtlar |
+| Canlı telefon bağlantısı | Enes | Otomatik testler / kayıt girdisi |
 | Savunma animasyonları | Yiğit ve Latif | Debug sektör göstergesi |
 | Blok/hasar sonucu | Yiğit ve Latif | Sahte `CombatResult` |
 | Tur olayları | Yiğit ve Latif | Manuel test olayı |

@@ -4,6 +4,8 @@
 - Durum: Accepted
 - Karar sahibi: Atakan
 - Entegrasyon incelemesi: Alkan, Enes, Yiğit ve Latif tarafından doğrulanacak
+- Revizyon: 2026-10-22 — Attack Detector Atakan'ın modülüne alındı
+  ([ADR-0012](0012-attack-detector-ownership.md)).
 
 ## Bağlam
 
@@ -29,9 +31,9 @@ yinelenen ağ mesajları oyun state'ini bozabilir.
 - Mobil Başlat/Bitir düğmeleri yalnızca `StartRequested` ve `StopRequested`
   üretir. Yetkili Unity `Round Manager`, doğrulanmış `RoundStarted` ve
   `RoundEnded` olaylarını yayımlar ve 60 saniyelik süreyi PC'de tutar.
-- Atakan AI sınırının sözleşmesine ve test doubles'a sahiptir. Gerçek sensör,
-  kılıç hareketi, saldırı algılama ve tur uygulamaları ilgili ekip sahiplerince
-  üretilir.
+- Atakan AI sınırının sözleşmesine, test doubles'a ve saldırı algılamaya (ADR-0012)
+  sahiptir. Gerçek sensör, kılıç hareketi ve tur uygulamaları ilgili ekip
+  sahiplerince üretilir.
 
 ## Alternatifler
 
@@ -49,7 +51,7 @@ yinelenen ağ mesajları oyun state'ini bozabilir.
 - Aynı savuruştaki birden fazla temas yinelenen saldırı olarak sayılmaz.
 - Telefon yönü ve sensör farkları AI kodundan ayrılır.
 - Tur süresi bağlantı gecikmesi ve kopmasından etkilenmez.
-- Klavye, kayıt oynatma ve telefon aynı AI sözleşmesini besleyebilir.
+- Otomatik testler, kayıt oynatma ve telefon aynı AI sözleşmesini besleyebilir.
 
 ### Olumsuz ve riskler
 

@@ -3,6 +3,8 @@
 - Tarih: 2026-10-19
 - Durum: Accepted
 - Karar sahipleri: 3A Interactive
+- Revizyon: 2026-10-22 — klavye/Inspector üreticisi kaldırıldı; oyuncu yalnızca telefon
+  hareketiyle oynar, test kaynağı otomatik testlerdeki sahte saldırı üreticisidir.
 
 ## Bağlam
 
@@ -14,9 +16,10 @@ entegrasyon beklemelerine ve hataların kaynağını ayırma zorluğuna neden ol
 
 Dövüş çekirdeği ortak bir saldırı kaynağı arayüzüne bağlanacaktır. En az iki üretici olacaktır:
 
-- Klavye/Inspector tabanlı test saldırısı üreticisi.
+- Otomatik testlerde kullanılan sahte saldırı üreticisi (`FakeAttackSource`).
 - Canlı telefon hareketini PC'de yorumlayan `Attack Detector` adaptörü.
 
+Oyunun tek oyuncu girdisi telefon hareketidir; klavye veya Inspector ile saldırı üretilmez.
 Her ikisi de AI sınırında aynı `AttackEvent` sözleşmesini kullanacaktır. Telefonun
 kendisinin `AttackEvent` ürettiği anlamına gelmez; bu ayrım ADR-0008'de
 netleştirilmiştir. Kayıt oynatma kaynağı ileride aynı arayüze eklenebilir.
@@ -25,6 +28,8 @@ netleştirilmiştir. Kayıt oynatma kaynağı ileride aynı arayüze eklenebilir
 
 - Yalnızca canlı telefonla geliştirme.
 - Mobil veriyi Unity kodunda doğrudan global değişkenlere yazmak.
+- Klavye/Inspector ile canlı test saldırısı üretmek. Oyun telefonla oynandığı ve otomatik
+  testler aynı ihtiyacı karşıladığı için 2026-10-22'de kaldırıldı.
 - Unity ve mobil hat için ayrı dövüş uygulamaları.
 
 ## Sonuçlar
