@@ -16,12 +16,14 @@ zamanda kronolojik karar günlüğüdür.
 |---|---|---|---|
 | [0001](0001-mvp-scope.md) | 2026-10-19 | Accepted | 60 saniyelik, savunma yapan düşmanlı MVP |
 | [0002](0002-single-defense-fsm.md) | 2026-10-19 | Accepted | Tek savunma FSM'i ve karar stratejileri |
-| [0003](0003-continuous-angle-eight-sectors.md) | 2026-10-19 | Accepted | Sürekli açı girdisi ve sekiz savunma bölgesi |
+| [0003](0003-continuous-angle-eight-sectors.md) | 2026-10-19 | Accepted | Sürekli geliş açısı, sekiz geliş sektörü ve savunma eylemleri |
 | [0004](0004-rule-based-adaptation.md) | 2026-10-19 | Accepted | Tur içi kural tabanlı adaptasyon |
 | [0005](0005-combat-data-contracts.md) | 2026-10-19 | Accepted | Saldırı ve savunma veri sözleşmeleri |
 | [0006](0006-input-source-independence.md) | 2026-10-19 | Accepted | Telefon ve test girdisinin ortak arayüzü |
 | [0007](0007-enemy-defense-ownership-boundary.md) | 2026-10-19 | Accepted | Atakan'ın düşman savunma modülü sahiplik sınırı |
 | [0008](0008-motion-attack-round-lifecycle.md) | 2026-10-19 | Accepted | Hareket koordinatı, saldırı kimliği ve tur otoritesi |
+| [0009](0009-event-handling-and-timing.md) | 2026-10-21 | Accepted | Savunma olaylarının işlenmesi ve zaman kaynağı |
+| [0010](0010-unity-host-project-and-package.md) | 2026-10-21 | Accepted | Unity 6000.6.6f1 host projesi ve yerel UPM paketi |
 
 ## Yeni ADR ekleme
 

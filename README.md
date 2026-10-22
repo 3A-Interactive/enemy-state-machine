@@ -12,8 +12,9 @@ gerçek sistemler hazır olana kadar test doubles ile taklit edilir.
 ## AI modülünün amacı
 
 - Oyuncunun 360 derecelik kılıç saldırısını `AttackEvent` olarak almak.
-- Saldırının geldiği açıyı sekiz savunma sektöründen birine çevirmek.
-- Tek bir FSM ile tepki, blok, darbe alma ve toparlanma zamanlamasını yönetmek.
+- Saldırının geldiği açıyı sekiz geliş sektöründen birine, ardından üç koruma
+  yönü veya kaçınma eylemine çevirmek.
+- Tek bir FSM ile tepki, koruma, kaçınma, toparlanma ve KO zamanlamasını yönetmek.
 - Aynı turdaki oyuncu örüntülerini izleyerek sınırlı ve açıklanabilir biçimde
   adapte olmak.
 - `DefenseCommand` ve blok penceresini Unity tarafına bildirmek.
@@ -69,7 +70,7 @@ flowchart TB
 
     %% Çıkış ve dövüş çözümleme
     FSM -->|State ve block window| C
-    FSM -->|State ve sektör| Y
+    FSM -->|State ve savunma eylemi| Y
     C -->|CombatResult: Blocked / Hit / Missed| FSM
     C -.->|Tamamlanan saldırı| Tracker
 ```
@@ -116,9 +117,16 @@ tutuş farkları savunma koduna sızmaz. Uygulama ekran yönünü oyun sırasın
 kilitlemelidir.
 
 `swingAngle`, kılıcın hareket ettiği yönü; `incomingAngle`, saldırının düşmana
-geldiği tarafı anlatır. Örneğin kılıç ekranın sağından sola ilerliyorsa hareket
-yönü ile savunulacak geliş tarafı aynı açı değildir. Düşman kararı
-`incomingAngle` kullanır.
+geldiği tarafı anlatır. Düzlemsel savuruşta
+`incomingAngle = Normalize(swingAngle + 180°)` olur. Örneğin kılıç soldan sağa
+ilerliyorsa `swingAngle=0°`, fakat darbe soldan geldiği için
+`incomingAngle=180°` olur. PC `AttackDetector` bu iki açıyı üretir; düşman kararı
+yalnızca `incomingAngle` kullanır.
+
+Düşman modülü sürekli `incomingAngle` değerini sekiz `AttackDirectionSector`
+değerinden birine sınıflandırır. Bu geliş sektörü daha sonra `GuardLeft`,
+`GuardRight`, `GuardUp` veya `Dodge` eylemine eşlenir. Böylece 360° saldırı bilgisi
+korunurken sekiz ayrı savunma animasyonu zorunlu olmaz.
 
 ## Saldırı yaşam döngüsü ve `attackId`
 
@@ -159,7 +167,7 @@ telefon bağlantısından bağımsız çalışır.
 
 Aşağıdaki Mermaid kodu GitHub/GitLab önizlemesinde doğrudan state machine resmi
 olarak oluşturulur. `RoundActive` dışındaki `Inactive`, oyun yaşam döngüsü kapısıdır;
-çekirdek savunma FSM'i beş state'ten oluşur.
+çekirdek savunma FSM'i yedi state'ten oluşur.
 
 ```mermaid
 stateDiagram-v2
@@ -173,34 +181,53 @@ stateDiagram-v2
         [*] --> Observing
 
         Observing --> Reacting: DefenseCommand
-        Reacting --> Blocking: reactionDelay elapsed
-        Reacting --> Hit: CombatResult.Hit
-        Reacting --> Recovering: Attack Cancelled / Missed
+        Reacting --> Guarding: reactionDelayMs + guardRaiseDurationMs elapsed
+        Reacting --> Dodging: reactionDelayMs elapsed / action = Dodge
+        Reacting --> Recovering: Attack Ended / Cancelled / Missed / Hit
 
-        Blocking --> Recovering: Blocked / Missed / Attack Ended / block window elapsed
-        Blocking --> Hit: CombatResult.Hit
+        Guarding --> Recovering: Blocked / Hit / Missed / Attack Ended / Cancelled / activeDurationMs elapsed
+        Dodging --> Recovering: dodgeDurationMs elapsed / Hit
+        Recovering --> Observing: recoveryDurationMs elapsed
 
-        Hit --> Recovering: hitReaction elapsed
-        Recovering --> Observing: recovery elapsed
+        Observing --> KnockedOut: EnemyKnockedOut
+        Reacting --> KnockedOut: EnemyKnockedOut
+        Guarding --> KnockedOut: EnemyKnockedOut
+        Dodging --> KnockedOut: EnemyKnockedOut
+        Recovering --> KnockedOut: EnemyKnockedOut
+        KnockedOut --> Observing: respawnDurationMs elapsed
     }
 ```
 
-Strategy **hangi sektörün ve tepki süresinin seçileceğine**, FSM ise seçilen
+Strategy **hangi koruma/kaçınma eyleminin ve tepki süresinin seçileceğine**, FSM ise seçilen
 savunmanın **ne zaman başlayıp biteceğine** karar verir. Blok veya hasar sonucunu
 FSM tahmin etmez; `CombatResolver` sonucunu bekler.
 
 ## Unity sürüm politikası
 
-Bu depoda henüz Unity projesi bulunmadığı için sürüm sabitlenmemiştir. “Unity 6.5”
-tek başına yeterli değildir. Yiğit proje oluşturduktan sonra
-`ProjectSettings/ProjectVersion.txt` içindeki tam sürüm (örneğin
-`6000.5.11f1`) bütün ekip tarafından kullanılmalıdır. Projeyi farklı bir ana veya
-yama sürümünde açıp yükseltme işlemi yalnızca ekip kararıyla yapılır.
+Bu depo, AI modülünü test etmek için **Unity 6000.6.6f1** ile açılan küçük bir host
+projesi içerir ([ADR-0010](docs/adr/0010-unity-host-project-and-package.md)). “Unity
+6.5” gibi kısa ifadeler yeterli değildir; tam sürüm
+`ProjectSettings/ProjectVersion.txt` içindedir. Yiğit'in oyun projesi farklı bir tam
+sürüm kullanırsa bu depo o sürüme ekip kararıyla geçirilir.
 
-AI çekirdeği ayrı bir harici `.NET` projesinde değil, Unity projesindeki saf C#
-assembly'sinde tutulur. FSM ve karar testleri Atakan'ın sahip olduğu Unity Edit Mode
-test assembly'sinde; Animator, collider ve zaman entegrasyonu daha sonra Play Mode
-testlerinde çalıştırılır.
+AI çekirdeği ayrı bir harici `.NET` projesinde değil, yerel UPM paketi olarak
+`Packages/com.gyroslash.enemydefense` altında tutulur:
+
+```text
+Runtime/       EnemyDefense.Runtime     saf C#, UnityEngine referansı kapalı
+Tests/Editor/  EnemyDefense.Tests.Editor Edit Mode testleri ve test doubles
+```
+
+Testleri Unity Editor'da **Window → General → Test Runner → EditMode** üzerinden veya
+komut satırından çalıştırın:
+
+```bash
+/Applications/Unity/Unity-6000.6.6f1/Unity.app/Contents/MacOS/Unity \
+  -batchmode -nographics -projectPath . \
+  -runTests -testPlatform EditMode -testResults TestResults/editmode.xml
+```
+
+Animator, collider ve zaman entegrasyonu daha sonra Play Mode testlerinde çalıştırılır.
 
 ## MVP kuralları
 

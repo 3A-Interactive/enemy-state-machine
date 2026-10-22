@@ -13,7 +13,8 @@ iki FSM'in düşmanı yönetmesi çelişkili geçişlere neden olabilir.
 ## Karar
 
 Düşmanın hareket yaşam döngüsü tek bir FSM ile yönetilecektir:
-`Observing`, `Reacting`, `Blocking`, `Hit`, `Recovering`.
+`Inactive`, `Observing`, `Reacting`, `Guarding`, `Dodging`, `Recovering`,
+`KnockedOut`.
 
 Behavior veya strategy bileşenleri yalnızca bu FSM'e verilecek savunma yönünü ve
 tepki parametrelerini seçer. Yeni behavior yeni bir FSM anlamına gelmez.

@@ -49,7 +49,7 @@ flowchart TB
 
     %% Savunma ve görsel çıktı
     FSM -->|State ve block window| C
-    FSM -->|State ve sektör| Y
+    FSM -->|State ve savunma eylemi| Y
     C -->|CombatResult: Blocked / Hit / Missed| FSM
     C -.->|Tamamlanan saldırı sonucu| Tracker
 ```
@@ -71,14 +71,17 @@ profil güveni üretir. Ham sensör paketlerini yorumlamaz.
 
 ### Defense Decision Strategy
 
-`AttackEvent` ile oyuncu örüntüsünü birleştirerek `DefenseCommand` üretir. Temel
+`AttackEvent.incomingAngle` ile oyuncu örüntüsünü birleştirerek `DefenseCommand`
+üretir. Sürekli geliş açısını sekiz `AttackDirectionSector` değerine, ardından
+`GuardLeft`, `GuardRight`, `GuardUp` veya `Dodge` eylemine dönüştürür. Temel
 strateji anlık saldırıyı; adaptif strateji geçmişi ikincil sinyal olarak kullanır.
 Animasyon oynatmaz ve blok sonucunu belirlemez.
 
 ### Enemy Defense FSM
 
-`Observing`, `Reacting`, `Blocking`, `Hit` ve `Recovering` durumlarıyla savunmanın
-yaşam döngüsünü yönetir. Animator Controller ayrıntılarını bilmez.
+`Inactive`, `Observing`, `Reacting`, `Guarding`, `Dodging`, `Recovering` ve
+`KnockedOut` durumlarıyla savunmanın yaşam döngüsünü yönetir. Animator Controller
+ayrıntılarını bilmez.
 
 ## Harici bağımlılıklar
 
@@ -110,7 +113,7 @@ AdaptiveDefenseStrategy
 DefenseCommand
                        ↓
 EnemyDefenseFSM
-  Observing → Reacting → Blocking → Recovering
+  Observing → Reacting → Guarding/Dodging → Recovering
 ```
 
 Farklı behavior'lar farklı FSM'ler değildir; aynı FSM'e farklı komut üreten
@@ -120,24 +123,26 @@ stratejilerdir.
 
 - Aynı `attackId` savunmayı iki kez başlatamaz.
 - Aynı anda yalnızca bir güncel state vardır.
-- `Blocking` olmadan aktif blok penceresi açılamaz.
+- `Guarding` olmadan aktif blok penceresi açılamaz.
 - Tur dışında yeni savunma başlamaz.
 - Adaptasyon kapatılsa da temel savunma çalışır.
 - Savunma modülü hasar veya başarılı blok ilan etmez.
 
 ## Önerilen kod sınırları
 
-Bu adlar uygulama başlangıç önerisidir:
+Kod `Packages/com.gyroslash.enemydefense` yerel UPM paketindedir (ADR-0010).
+İşaretli (✓) klasörler mevcuttur; diğerleri ilgili fazda eklenecek önerilerdir:
 
 ```text
-EnemyDefense/
-  Domain/        AttackEvent, DefenseCommand, DefenseSector, CombatResult
-  FSM/           StateMachine ve savunma state'leri
-  Decision/      DirectDefenseStrategy, AdaptiveDefenseStrategy
-  Adaptation/    PlayerPatternTracker
-  Integration/   EnemyDefenseController, DefenseAnimationAdapter
-  Configuration/ DefenseSettings
-  Tests/EditMode/ FSM, açı, karar stratejisi ve örüntü testleri
+Runtime/                       EnemyDefense.Runtime (UnityEngine referansı kapalı)
+  Domain/        ✓ AttackEvent, AttackPhase, AttackDirectionSector, DefenseAction,
+                   DefenseCommand, CombatResult, CombatOutcome
+  Configuration/ ✓ DefenseTimingConfig
+  FSM/             StateMachine ve savunma state'leri (A1)
+  Decision/        DirectDefenseStrategy, AdaptiveDefenseStrategy (A2, A5)
+  Adaptation/      PlayerPatternTracker (A4)
+Integration/                   Unity bileşenleri; ayrı, UnityEngine kullanan assembly (A3)
+Tests/Editor/    ✓ Edit Mode testleri ve test doubles (FakeAttackSource)
 ```
 
 `Tests/EditMode` ve test doubles Atakan'ın sorumluluğundadır. Bunlar Unity Test

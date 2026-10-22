@@ -3,6 +3,9 @@
 - Tarih: 2026-10-19
 - Durum: Accepted
 - Karar sahipleri: Alkan, Enes, Atakan, Yiğit, Latif
+- Revizyon: 2026-10-21 — alan türleri ve birimleri kesinleştirildi;
+  `DefenseCommand` içine `action` eklendi; `CombatResult`, `EnemyKnockedOut` ve
+  `DefenseTimingConfig` tanımlandı. Henüz bu sözleşmeye bağlı kod yoktu.
 
 ## Bağlam
 
@@ -15,41 +18,84 @@ yönü ve savunma yönü için farklı anlamlarda kullanılabilir.
 AI, ham jiroskop değerleri yerine PC'deki `Attack Detector` tarafından üretilen
 normalleştirilmiş `AttackEvent` alacaktır. `attackId`, hareket saldırı eşiğini
 geçtiğinde oluşturulur; ilk çarpışmaya kadar beklenmez. Bu yaşam döngüsünün
-ayrıntıları ADR-0008'de tanımlanmıştır.
-Karar sistemi, FSM'e `DefenseCommand` gönderecektir.
+ayrıntıları ADR-0008'de, olayların AI tarafından işlenme kuralları ADR-0009'da
+tanımlanmıştır. Karar sistemi, FSM'e `DefenseCommand` gönderecektir.
 
-Önerilen `AttackEvent` alanları:
+Bütün süreler ve zaman damgaları **tamsayı milisaniyedir**. Açılar derece cinsinden
+`float` değerdir. JSON alan adları aşağıdaki camelCase adlarla aynıdır.
 
-```text
-attackId          : artan veya benzersiz kimlik
-phase             : Started | Active | Ended | Cancelled
-swingAngle        : kılıcın hareket açısı, derece
-incomingAngle     : saldırının hedefe geliş açısı, derece
-incomingSector    : sekiz savunma bölgesinden biri
-speed             : normalize edilmiş 0..1 hız
-confidence        : yorumlamanın 0..1 güveni
-sourceTimestamp   : sensör/telefon zamanı
-receivedTimestamp : Unity alım zamanı
-sequenceNumber    : ağ paket sırası
-```
-
-Önerilen `DefenseCommand` alanları:
+### `AttackEvent` (girdi, üreticisi Attack Detector)
 
 ```text
-attackId          : yanıt verilen saldırı
-sector            : korunacak sektör
-reactionDelay     : savunmaya başlamadan önceki süre
-activeDuration    : blok penceresi
-confidence        : karar güveni
+attackId            : long    benzersiz saldırı kimliği
+phase               : Started | Active | Ended | Cancelled
+swingAngle          : float   kılıcın hareket açısı, [0, 360)
+incomingAngle       : float   saldırının hedefe geliş açısı, [0, 360)
+speed               : float   normalize hız, 0..1
+confidence          : float   yorumlamanın güveni, 0..1
+sourceTimestampMs   : long    telefonun monotonik saati; kayıt oynatma ve sıra için
+receivedTimestampMs : long    Unity'nin alım zamanı; yalnızca teşhis için
+sequenceNumber      : long    hareket paketinin sıra numarası
 ```
 
-Alan adlarının nihai C# ve JSON türleri uygulama başlamadan önce ekipçe sabitlenecektir.
+`incomingSector` girdi sözleşmesinde bulunmaz. Düşman modülü sürekli
+`incomingAngle` değerinden sekiz `AttackDirectionSector` değerini, ardından
+`GuardLeft | GuardRight | GuardUp | Dodge` eylemini kendisi üretir (ADR-0003).
+
+`sequenceNumber` asıl olarak hareket paketlerini okuyan Unity tarafının sorumluluğudur;
+AI saldırı sırasını `attackId` ve evre sırasıyla izler.
+
+### `DefenseCommand` (strateji → FSM)
+
+```text
+attackId            : long    yanıt verilen saldırı
+incomingSector      : AttackDirectionSector  saldırının geldiği sektör
+action              : GuardLeft | GuardRight | GuardUp | Dodge
+reactionDelayMs     : int     savunmaya başlamadan önceki süre, >= 0
+activeDurationMs    : int     blok penceresinin süresi, > 0
+confidence          : float   karar güveni, 0..1
+```
+
+`incomingSector` saldırının nereden geldiğini, `action` düşmanın ne yapacağını anlatır.
+FSM, `action == Dodge` ise `Dodging`, aksi halde `Guarding` yoluna girer.
+`activeDurationMs` yalnızca koruma eylemlerinde kullanılır.
+
+### `DefenseTimingConfig` (düşmanın sabit özellikleri, FSM ayarı)
+
+```text
+guardRaiseDurationMs : int   korumayı kaldırma süresi, > 0
+dodgeDurationMs      : int   kaçınma hareketinin süresi, > 0
+recoveryDurationMs   : int   toparlanma süresi, > 0
+respawnDurationMs    : int   KO sonrası yeniden doğma süresi, > 0
+```
+
+Bu süreler saldırı kararına değil düşmanın animasyon/fizik özelliklerine bağlıdır; her
+komutta taşınmaz.
+
+### Dövüş katmanından gelen olaylar (üreticisi Combat Resolver)
+
+```text
+CombatResult
+  attackId : long
+  outcome  : Blocked | Hit | Missed
+
+EnemyKnockedOut
+  (alan yok)
+```
+
+Can, hasar ve zırh hesabı dövüş katmanına aittir; FSM can değeri tutmaz. Can sıfıra
+indiğinde dövüş katmanı `EnemyKnockedOut` yayımlar. Yeniden doğma süresini FSM tutar;
+dövüş katmanı FSM'in `KnockedOut → Observing` geçişini dinleyerek canı yeniler.
 
 ## Alternatifler
 
 - AI'ın ham `gyroX/Y/Z` paketlerini doğrudan yorumlaması.
 - Telefonun doğrudan animasyon adı göndermesi.
 - Sözleşmesiz, bileşenler arası ortak değişken kullanımı.
+- Süreleri saniye cinsinden `float` tutmak. Kare başına yuvarlama farkları ve JSON'da
+  birim belirsizliği nedeniyle seçilmedi.
+- `guardRaise` süresini her `DefenseCommand` içinde taşımak.
+- Canı FSM içinde tutmak.
 
 ## Sonuçlar
 
@@ -57,14 +103,18 @@ Alan adlarının nihai C# ve JSON türleri uygulama başlamadan önce ekipçe sa
 
 - Sensör yorumlama ve düşman kararı ayrılır.
 - Klavye, kayıt oynatma ve telefon aynı saldırı olayını üretebilir.
-- Gecikme ve paket sırası ölçülebilir.
+- Alan adlarındaki `Ms` eki birimi okunur kılar.
+- FSM oyun kurallarını (hasar, can) bilmeden test edilebilir.
 
 ### Olumsuz ve riskler
 
 - Sözleşme değişiklikleri bütün üretici ve tüketicilerle koordine edilmelidir.
-- Telefon ve Unity saatleri arasındaki fark için açık bir zaman stratejisi gerekir.
+- Telefon ve Unity saatleri farklı kaynaklardır; doğrudan birbirinden çıkarılamaz.
+- Alan adları ve türleri Atakan tarafında kesinleşmiştir; Yiğit/Latif ve Enes'in
+  onayı bekleniyor.
 
 ## Doğrulama
 
 Aynı kaydedilmiş `AttackEvent` dizisi telefon bağlantısı olmadan yeniden oynatıldığında
-aynı sektör ve savunma kararlarını üretmelidir.
+aynı sektör ve savunma kararlarını üretmelidir. Sözleşme türleri geçersiz değerleri
+(sonsuz/NaN açı, aralık dışı güven veya hız, negatif süre) oluşturma anında reddetmelidir.

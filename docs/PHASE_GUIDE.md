@@ -62,7 +62,8 @@ durumda bozulacağını açıklayabildiğinde tamamlanır.
 
 **Atakan'ın işleri**
 
-- `AttackEvent`, `DefenseCommand`, `DefenseSector` ve saldırı evrelerinin anlamını kesinleştirmek.
+- `AttackEvent`, `AttackDirectionSector`, `GuardZone`, `DefenseAction`,
+  `DefenseCommand` ve saldırı evrelerinin anlamını kesinleştirmek.
 - AI'ın hangi alanları zorunlu ve isteğe bağlı kullandığını yazmak.
 - Sekiz sektörden sahte saldırı üreten test kaynağını tasarlamak.
 - Eksik, geç veya düşük güvenli olayda FSM davranışını belirlemek.
@@ -84,7 +85,8 @@ durumda bozulacağını açıklayabildiğinde tamamlanır.
 
 **Atakan'ın işleri**
 
-- `Observing`, `Reacting`, `Blocking`, `Hit` ve `Recovering` durumlarını tanımlamak.
+- `Inactive`, `Observing`, `Reacting`, `Guarding`, `Dodging`, `Recovering` ve
+  `KnockedOut` durumlarını tanımlamak.
 - İzin verilen geçiş tablosunu yazmak.
 - `Enter`, `Tick` ve `Exit` sorumluluklarını ayırmak.
 - Zamanı test edilebilir bir bağlamdan almak.
@@ -93,13 +95,17 @@ durumda bozulacağını açıklayabildiğinde tamamlanır.
 
 | Mevcut durum | Olay/koşul | Sonraki durum |
 |---|---|---|
+| Inactive | RoundStarted | Observing |
 | Observing | Geçerli saldırı ve karar | Reacting |
-| Reacting | Tepki süresi doldu | Blocking |
-| Reacting | Saldırı önce isabet etti | Hit |
-| Blocking | Saldırı sonuçlandı | Recovering |
-| Blocking | Korunmayan darbe | Hit |
-| Hit | Darbe tepkisi bitti | Recovering |
+| Reacting | Koruma zamanlaması doldu | Guarding |
+| Reacting | Eylem Dodge ve zamanlama doldu | Dodging |
+| Reacting | Saldırı iptal/ıska/isabet etti | Recovering |
+| Guarding | Saldırı sonuçlandı veya pencere doldu | Recovering |
+| Dodging | Kaçınma bitti veya saldırı sonuçlandı | Recovering |
 | Recovering | Toparlanma bitti | Observing |
+| Aktif durumlar | Can sıfırlandı | KnockedOut |
+| KnockedOut | Yeniden doğma süresi doldu | Observing |
+| Aktif durumlar | RoundEnded / Disconnect | Inactive |
 
 **Dış bağımlılık:** Animasyon gerekmez; Yiğit/Latif daha sonra state kancalarına bağlanır.
 
@@ -115,7 +121,10 @@ durumda bozulacağını açıklayabildiğinde tamamlanır.
 
 **Atakan'ın işleri**
 
-- Sürekli `incomingAngle` değerini sekiz `DefenseSector` değerinden birine çevirmek.
+- PC `AttackDetector` tarafından üretilen sürekli `incomingAngle` değerini sekiz
+  `AttackDirectionSector` değerinden birine çevirmek.
+- Geliş sektörünü `GuardLeft`, `GuardRight`, `GuardUp` veya `Dodge` eylemine
+  eşlemek.
 - Sektör sınırlarında titremeyi önleyecek kararlı sınıflandırmayı tasarlamak.
 - Adaptasyon kullanmayan `DirectDefenseStrategy` oluşturmak.
 - Hız, güven ve saldırı evresinden tepki süresi hesaplamak.
@@ -125,7 +134,8 @@ durumda bozulacağını açıklayabildiğinde tamamlanır.
 
 **Çıkış kapısı**
 
-- Sekiz sektör merkezi ve sınırları tekrarlanabilir sonuç üretiyor.
+- Sekiz geliş sektörü merkezi ve sınırları tekrarlanabilir sonuç üretiyor.
+- Sekiz geliş sektörü üç koruma yönü veya kaçınmaya doğru eşleniyor.
 - Aynı saldırı iki kez işlendiğinde yeni savunma başlamıyor.
 - Karar stratejisi değiştirilmeden FSM zamanlaması çalışıyor.
 

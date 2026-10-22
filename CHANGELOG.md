@@ -17,23 +17,36 @@ yaklaşımını temel alır.
 - README yalnızca düşman savunma AI deposunu tarif edecek şekilde daraltıldı; veri akışı, açı standardı, saldırı/tur yaşam döngüsü ve Mermaid FSM diyagramı eklendi.
 - Nötr telefon tutuşu kalp merkezinin altında, ekran sağa ve sanal kılıç `270°` aşağı bakacak biçimde netleştirildi.
 - AI testleri, test doubles ve kayıt oynatma girdilerinin Atakan'a ait olduğu mimari diyagramlarda belirtildi.
+- Unity 6000.6.6f1 host projesi ve `com.gyroslash.enemydefense` yerel UPM paketi eklendi; çekirdek assembly `UnityEngine` referansı olmadan derlenir.
+- Faz A0 sözleşme türleri eklendi: `AttackEvent`, `DefenseCommand`, `CombatResult`, `DefenseTimingConfig` ve ilgili enum'lar. Geçersiz değerler oluşturma anında reddedilir.
+- Sekiz sektör merkezinden `Started → Active → Ended|Cancelled` dizisi üreten `FakeAttackSource` test double'ı ve 52 Edit Mode testi eklendi.
 
 ### Changed
 
+- Merkezi `plans` belgeleriyle açı, olay ve FSM sözleşmeleri harmanlandı:
+  `AttackDetector` sürekli `incomingAngle` üretir; AI sekiz geliş sektörünü
+  `GuardLeft`, `GuardRight`, `GuardUp` veya `Dodge` eylemine çevirir.
+- FSM; `Inactive`, `Observing`, `Reacting`, `Guarding`, `Dodging`, `Recovering`
+  ve `KnockedOut` durumlarıyla güncellendi.
 - `RoundActive` birleşik state'i geri getirildi; tur bitişi veya bağlantı kopması tüm savunma state'lerini güvenli biçimde keser.
 - FSM geçişleri `DefenseCommand`, `CombatResult` ve blok penceresi süresiyle tutarlı hale getirildi.
+- FSM diyagramı ADR-0009 ile hizalandı: `health = 0` yerine `EnemyKnockedOut`; `Reacting` saldırı bitince toparlanır; `Dodging` yalnızca süre dolunca veya `Hit` ile biter; süreler `Ms` alan adlarıyla gösterilir.
 - Mimari akış şeması güncellendi: `PlayerPatternTracker`, `Animator Adapter`, tur sıfırlama döngüsü ve alt sistem sınırları (`Mobil`, `Unity`, `AI`) şemaya eklendi; Mermaid yerleşim bozukluğu giderildi.
 
 ### Decisions
 
 - [ADR-0001](docs/adr/0001-mvp-scope.md): MVP, 60 saniyelik ve savunma yapan tek düşmanlı skor deneyimi olarak sınırlandı.
 - [ADR-0002](docs/adr/0002-single-defense-fsm.md): Tek savunma FSM'i ve değiştirilebilir karar stratejileri seçildi.
-- [ADR-0003](docs/adr/0003-continuous-angle-eight-sectors.md): 360 derece saldırı açısı korunurken savunma sekiz bölgeye ayrıldı.
+- [ADR-0003](docs/adr/0003-continuous-angle-eight-sectors.md): 360 derece geliş açısı sekiz geliş sektöründe korunurken savunma üç koruma yönü veya kaçınma eylemine ayrıldı.
 - [ADR-0004](docs/adr/0004-rule-based-adaptation.md): MVP adaptasyonu için eğitilmiş model yerine tur içi örüntü takibi seçildi.
 - [ADR-0005](docs/adr/0005-combat-data-contracts.md): Mobil giriş ile AI arasındaki `AttackEvent` ve `DefenseCommand` sözleşmeleri tanımlandı.
 - [ADR-0006](docs/adr/0006-input-source-independence.md): Unity dövüş çekirdeğinin telefon bağlantısından bağımsız geliştirilebilmesi kararlaştırıldı.
 - [ADR-0007](docs/adr/0007-enemy-defense-ownership-boundary.md): Atakan'ın sorumluluğu düşman savunma modülüyle sınırlandı.
 - [ADR-0008](docs/adr/0008-motion-attack-round-lifecycle.md): Hareket koordinatı, saldırı kimliği ve tur otoritesi tanımlandı.
+- [ADR-0003](docs/adr/0003-continuous-angle-eight-sectors.md) revizyonu: Savunma eylemleri düşmanın gövdesine göre tanımlandı; sekiz sektör için başlangıç eşleme tablosu eklendi (yalnızca `South` → `Dodge`).
+- [ADR-0005](docs/adr/0005-combat-data-contracts.md) revizyonu: Süreler tamsayı milisaniye oldu; `DefenseCommand` içine `action` eklendi, `sector` → `incomingSector` oldu; `DefenseTimingConfig`, `CombatResult` ve `EnemyKnockedOut` tanımlandı. FSM can tutmaz.
+- [ADR-0009](docs/adr/0009-event-handling-and-timing.md): Karar yalnızca `Started` evresinde verilir; meşgulken gelen saldırı savunmayı kesmez; FSM zamanı enjekte edilen monoton saatten alır.
+- [ADR-0010](docs/adr/0010-unity-host-project-and-package.md): AI modülü Unity 6000.6.6f1 host projesinde yerel UPM paketi olarak geliştirilir ve Edit Mode testleriyle sınanır.
 
 ## [0.0.0] - 2026-10-19
 

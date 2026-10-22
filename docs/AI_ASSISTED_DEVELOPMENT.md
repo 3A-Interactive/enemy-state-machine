@@ -37,7 +37,7 @@ başlar. Böyle bir sınıfı test etmek ve değiştirmek zorlaşır.
 Koda başlamadan önce tek bir gözlenebilir davranış seç:
 
 > Geçerli bir saldırı geldiğinde düşman `Observing` durumundan `Reacting`
-> durumuna geçer ve seçilen savunma sektörünü saklar.
+> durumuna geçer ve seçilen savunma eylemini saklar.
 
 Bir davranışta şu dört bilgi bulunmalı:
 
@@ -46,7 +46,7 @@ Bir davranışta şu dört bilgi bulunmalı:
 | Başlangıç durumu nedir? | `Observing` |
 | Hangi olay gelir? | Geçerli `AttackEvent` |
 | Hangi koşullar gerekir? | Tur aktif ve saldırı daha önce işlenmemiş |
-| Gözlenebilir sonuç nedir? | `Reacting`, seçilmiş sektör ve reaction timer |
+| Gözlenebilir sonuç nedir? | `Reacting`, seçilmiş eylem ve reaction timer |
 
 Bu dört soruya cevap veremiyorsan görev henüz kodlanabilecek kadar açık değildir.
 
@@ -56,7 +56,7 @@ Değişmez, sistem çalışırken hiçbir zaman bozulmaması gereken kuraldır:
 
 - FSM aynı anda yalnızca bir state'tedir.
 - Aynı `attackId` iki savunma başlatamaz.
-- `Blocking` dışında blok penceresi açık olamaz.
+- `Guarding` dışında blok penceresi açık olamaz.
 - Tur aktif değilken yeni saldırı işlenmez.
 - Bir state değişimi yalnızca state machine üzerinden yapılır.
 
@@ -69,10 +69,11 @@ FSM kodundan önce bütün geçişleri tabloya yaz. Her hücreyi bir test senary
 | Kaynak | Olay/koşul | Hedef | Yan etki |
 |---|---|---|---|
 | Observing | Saldırı kabul edildi | Reacting | Timer sıfırlanır |
-| Reacting | Tepki süresi doldu | Blocking | Blok penceresi açılır |
-| Reacting | Darbe alındı | Hit | Blok iptal edilir |
-| Blocking | Saldırı bitti | Recovering | Blok penceresi kapanır |
-| Hit | Tepki animasyonu bitti | Recovering | Recovery başlar |
+| Reacting | Koruma süresi doldu | Guarding | Blok penceresi açılır |
+| Reacting | Eylem Dodge ve süre doldu | Dodging | Kaçınma başlar |
+| Reacting | Darbe/iptal/ıska | Recovering | Savunma iptal edilir |
+| Guarding | Saldırı bitti | Recovering | Blok penceresi kapanır |
+| Dodging | Kaçınma bitti | Recovering | Recovery başlar |
 | Recovering | Süre doldu | Observing | Aktif saldırı temizlenir |
 
 Kod ile tablo uyuşmuyorsa ya kodda hata vardır ya da karar belgesi güncel değildir.
@@ -105,10 +106,11 @@ sonra Unity adaptörü eklenir.
 Adaptasyona başlamadan önce doğrudan savunma çalışmalıdır:
 
 ```text
-incomingAngle → DefenseSector → DefenseCommand → FSM
+incomingAngle → AttackDirectionSector → Guard/Dodge → DefenseCommand → FSM
 ```
 
-Temel strateji sekiz sektör dönüşümünü, tepki süresini ve güven eşiğini yönetir.
+Temel strateji sekiz geliş sektörü dönüşümünü, savunma eylemi eşlemesini, tepki
+süresini ve güven eşiğini yönetir.
 Adaptasyon ayrı bir strateji olarak daha sonra eklenir. Temel sistem bozuksa
 adaptasyon yalnızca hatayı gizler.
 
@@ -117,8 +119,8 @@ adaptasyon yalnızca hatayı gizler.
 Domain kodu “UpperLeft animasyonunu oynat” dememelidir. Yalnızca şunu bildirmelidir:
 
 ```text
-State = Blocking
-Sector = UpperLeft
+State = Guarding
+Action = GuardLeft
 BlockWindow = Open
 ```
 
@@ -144,8 +146,8 @@ yalnızca hazırlık ve tepki süresini sınırlı biçimde etkiler.
 
 1. State'e girince timer'ı sıfırla.
 2. `Tick(deltaTime)` ile timer'ı artır.
-3. Süre dolunca `Blocking` geçişini iste.
-4. Erken darbe olayında `Hit` geçişini iste.
+3. Süre dolunca komuta göre `Guarding` veya `Dodging` geçişini iste.
+4. Erken darbe olayında `Recovering` geçişini iste.
 5. State'ten çıkınca geçici veriyi temizle.
 6. Her davranış için ayrı test yaz.
 
@@ -161,7 +163,7 @@ Her davranış için üç sınıf senaryo kullan:
 Beklenen sırada gelen olaylar:
 
 ```text
-Observing → Attack → Reacting → süre doldu → Blocking
+Observing → Attack → Reacting → süre doldu → Guarding/Dodging
 ```
 
 ### Sınır senaryosu

@@ -9,13 +9,18 @@ stateDiagram-v2
         [*] --> Observing
 
         Observing --> Reacting: DefenseCommand
-        Reacting --> Blocking: reactionDelay elapsed
-        Reacting --> Hit: CombatResult.Hit
-        Reacting --> Recovering: Attack Cancelled / Missed
+        Reacting --> Guarding: reactionDelayMs + guardRaiseDurationMs elapsed
+        Reacting --> Dodging: reactionDelayMs elapsed / action = Dodge
+        Reacting --> Recovering: Attack Ended / Cancelled / Missed / Hit
 
-        Blocking --> Recovering: Blocked / Missed / Attack Ended / block window elapsed
-        Blocking --> Hit: CombatResult.Hit
+        Guarding --> Recovering: Blocked / Hit / Missed / Attack Ended / Cancelled / activeDurationMs elapsed
+        Dodging --> Recovering: dodgeDurationMs elapsed / Hit
+        Recovering --> Observing: recoveryDurationMs elapsed
 
-        Hit --> Recovering: hitReaction elapsed
-        Recovering --> Observing: recovery elapsed
+        Observing --> KnockedOut: EnemyKnockedOut
+        Reacting --> KnockedOut: EnemyKnockedOut
+        Guarding --> KnockedOut: EnemyKnockedOut
+        Dodging --> KnockedOut: EnemyKnockedOut
+        Recovering --> KnockedOut: EnemyKnockedOut
+        KnockedOut --> Observing: respawnDurationMs elapsed
     }
