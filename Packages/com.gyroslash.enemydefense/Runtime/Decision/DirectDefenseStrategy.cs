@@ -18,20 +18,20 @@ namespace EnemyDefense.Decision
             _config = config ?? throw new ArgumentNullException(nameof(config));
         }
 
-        public DefenseCommand Decide(AttackEvent latest)
+        public DefenseCommand Decide(AttackEvent attack)
         {
-            if (latest == null)
-                throw new ArgumentNullException(nameof(latest));
+            if (attack == null)
+                throw new ArgumentNullException(nameof(attack));
 
-            var sector = SectorClassifier.Classify(latest.IncomingAngle);
+            var sector = SectorClassifier.Classify(attack.IncomingAngle);
 
             return new DefenseCommand(
-                latest.AttackId,
+                attack.AttackId,
                 sector,
                 _mapping.ActionFor(sector),
                 _config.ReactionDelayMs,
                 _config.ActiveDurationMs,
-                latest.Confidence);
+                attack.Confidence);
         }
     }
 }

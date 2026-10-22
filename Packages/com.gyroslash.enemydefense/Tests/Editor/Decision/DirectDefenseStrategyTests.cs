@@ -8,7 +8,7 @@ namespace EnemyDefense.Tests.Decision
     public class DirectDefenseStrategyTests
     {
         private readonly DirectDefenseStrategy _strategy = new DirectDefenseStrategy(
-            DefenseMapping.MvpDefault, new DecisionConfig(0.5f, 250, 300, 600));
+            DefenseMapping.MvpDefault, new DecisionConfig(0.5f, 250, 300));
 
         private static AttackEvent Started(float incomingAngle, float confidence = 0.8f)
         {
@@ -43,15 +43,14 @@ namespace EnemyDefense.Tests.Decision
             Assert.Throws<ArgumentNullException>(() => _strategy.Decide(null));
         }
 
-        [TestCase(-0.1f, 250, 300, 600)]
-        [TestCase(1.1f, 250, 300, 600)]
-        [TestCase(0.5f, -1, 300, 600)]
-        [TestCase(0.5f, 250, 0, 600)]
-        [TestCase(0.5f, 250, 300, 0)]
-        public void GivenInvalidDecisionConfig_IsRejected(float minConfidence, int reaction, int active, int maxPending)
+        [TestCase(-0.1f, 250, 300)]
+        [TestCase(1.1f, 250, 300)]
+        [TestCase(0.5f, -1, 300)]
+        [TestCase(0.5f, 250, 0)]
+        public void GivenInvalidDecisionConfig_IsRejected(float minConfidence, int reaction, int active)
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => new DecisionConfig(minConfidence, reaction, active, maxPending));
+                () => new DecisionConfig(minConfidence, reaction, active));
         }
     }
 }

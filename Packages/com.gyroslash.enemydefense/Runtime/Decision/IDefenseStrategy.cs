@@ -8,7 +8,6 @@ namespace EnemyDefense.Decision
     /// </summary>
     public interface IDefenseStrategy
     {
-        /// <param name="latest">Saldırının en güncel olayı; geç tepkide son Active olayıdır.</param>
-        DefenseCommand Decide(AttackEvent latest);
+        DefenseCommand Decide(AttackEvent attack);
     }
 }

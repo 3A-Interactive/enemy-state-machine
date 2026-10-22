@@ -9,14 +9,13 @@ using NUnit.Framework;
 namespace EnemyDefense.Tests.Decision
 {
     /// <summary>
-    /// ADR-0009 olay kuralları ve geç tepki. Süreler örnektir: tepki 250, kaldırma 80,
-    /// blok penceresi 300, kaçınma 400, toparlanma 200, bekleyen saldırı ömrü 600 ms.
+    /// ADR-0009 olay kuralları. Süreler örnektir: tepki 250, kaldırma 80, blok penceresi 300,
+    /// kaçınma 400, toparlanma 200 ms.
     /// </summary>
     public class DefenseCoordinatorTests
     {
         private const float Above = 90f;
         private const float ScreenRight = 0f;
-        private const float Below = 270f;
 
         private FakeClock _clock;
         private EnemyDefenseFsm _fsm;
@@ -28,21 +27,17 @@ namespace EnemyDefense.Tests.Decision
         {
             _clock = new FakeClock();
             _fsm = new EnemyDefenseFsm(new DefenseTimingConfig(80, 400, 200, 2000), _clock);
-            var config = new DecisionConfig(minConfidence: 0.5f, reactionDelayMs: 250, activeDurationMs: 300, maxPendingAgeMs: 600);
-            _coordinator = new DefenseCoordinator(
-                _fsm, new DirectDefenseStrategy(DefenseMapping.MvpDefault, config), config, _clock);
+            var config = new DecisionConfig(minConfidence: 0.5f, reactionDelayMs: 250, activeDurationMs: 300);
+            _coordinator = new DefenseCoordinator(_fsm, new DirectDefenseStrategy(DefenseMapping.MvpDefault, config), config);
             _transitions = new List<StateTransition>();
             _fsm.Transitioned += _transitions.Add;
         }
 
-        private AttackEvent Event(long id, AttackPhase phase, float angle = Above, float confidence = 0.9f)
-        {
-            return new AttackEvent(id, phase, (angle + 180f) % 360f, angle, 0.7f, confidence, _clock.NowMs, _clock.NowMs, 0);
-        }
-
         private AttackEventResult Send(long id, AttackPhase phase, float angle = Above, float confidence = 0.9f)
         {
-            return _coordinator.OnAttackEvent(Event(id, phase, angle, confidence));
+            var attack = new AttackEvent(
+                id, phase, (angle + 180f) % 360f, angle, 0.7f, confidence, _clock.NowMs, _clock.NowMs, 0);
+            return _coordinator.OnAttackEvent(attack);
         }
 
         private void At(long timeMs)
@@ -50,8 +45,6 @@ namespace EnemyDefense.Tests.Decision
             _clock.NowMs = timeMs;
             _coordinator.Tick();
         }
-
-        // --- Temel kurallar ---
 
         [Test]
         public void GivenNoRound_StartedIsIgnored()
@@ -106,6 +99,15 @@ namespace EnemyDefense.Tests.Decision
         }
 
         [Test]
+        public void GivenOpenAttack_ActiveUpdateIsAccepted()
+        {
+            _coordinator.StartRound();
+            Send(1, AttackPhase.Started);
+
+            Assert.That(Send(1, AttackPhase.Active), Is.EqualTo(AttackEventResult.Updated));
+        }
+
+        [Test]
         public void GivenUnknownAttack_ActiveAndEndedAreIgnored()
         {
             _coordinator.StartRound();
@@ -127,144 +129,45 @@ namespace EnemyDefense.Tests.Decision
             Assert.That(_transitions[_transitions.Count - 1].Reason, Is.EqualTo(expectedReason));
         }
 
-        // --- Fake ve geç tepki ---
-
-        /// <summary>Fake (id=10) düşmanı toparlanmaya sokar; gerçek saldırı (id=11) beklemeye alınır.</summary>
-        private void FeintThenRealAttackWhileRecovering()
+        [Test]
+        public void GivenBusy_WhenNewAttackStarts_ItIsNeverDefended()
         {
             _coordinator.StartRound();
-            At(0);
             Send(10, AttackPhase.Started);
             At(120);
-            Send(10, AttackPhase.Ended);
+            Send(10, AttackPhase.Ended); // Recovering 120-320
+
             At(150);
-            Assert.That(Send(11, AttackPhase.Started, ScreenRight), Is.EqualTo(AttackEventResult.PendingWhileBusy));
-            Assert.That(_fsm.CurrentState, Is.EqualTo(DefenseState.Recovering));
+            Assert.That(Send(11, AttackPhase.Started), Is.EqualTo(AttackEventResult.IgnoredWhileBusy));
+
+            At(320);
+            Assert.That(_fsm.CurrentState, Is.EqualTo(DefenseState.Observing));
+            Assert.That(_fsm.ActiveCommand, Is.Null);
         }
 
         [Test]
-        public void GivenFeint_WhenRecoveryEnds_EnemyReactsLateToOpenRealAttack()
+        public void GivenRecoveryJustEnded_WhenAttackStartsBeforeTick_AttackIsDefended()
         {
-            FeintThenRealAttackWhileRecovering();
+            _coordinator.StartRound();
+            Send(10, AttackPhase.Started);
+            Send(10, AttackPhase.Ended); // Recovering 0-200
+            _clock.NowMs = 200; // Tick çağrılmadan
 
-            At(320);
-
-            Assert.That(_fsm.CurrentState, Is.EqualTo(DefenseState.Reacting));
+            Assert.That(Send(11, AttackPhase.Started), Is.EqualTo(AttackEventResult.DefenseStarted));
             Assert.That(_fsm.ActiveCommand.AttackId, Is.EqualTo(11));
-            Assert.That(_coordinator.PendingAttackId, Is.Null);
         }
 
         [Test]
-        public void GivenFeintAndSlowRealAttack_LateReactionBlocksIt()
-        {
-            FeintThenRealAttackWhileRecovering();
-            At(320);
-            At(650);
-            Assert.That(_fsm.CurrentState, Is.EqualTo(DefenseState.Guarding));
-
-            At(700);
-            _coordinator.OnCombatResult(new CombatResult(11, CombatOutcome.Blocked));
-
-            Assert.That(_transitions[_transitions.Count - 1].Reason, Is.EqualTo(TransitionReason.Blocked));
-        }
-
-        [Test]
-        public void GivenFeintAndFastRealAttack_RealAttackStillHits()
-        {
-            FeintThenRealAttackWhileRecovering();
-            At(320);
-
-            At(400);
-            _coordinator.OnCombatResult(new CombatResult(11, CombatOutcome.Hit));
-
-            Assert.That(_fsm.CurrentState, Is.EqualTo(DefenseState.Recovering));
-            Assert.That(_transitions[_transitions.Count - 1].Reason, Is.EqualTo(TransitionReason.Hit));
-        }
-
-        [Test]
-        public void GivenPendingAttackEndsBeforeEnemyIsFree_NoLateReaction()
-        {
-            FeintThenRealAttackWhileRecovering();
-            At(250);
-            Send(11, AttackPhase.Ended);
-
-            At(320);
-
-            Assert.That(_fsm.CurrentState, Is.EqualTo(DefenseState.Observing));
-            Assert.That(_fsm.ActiveCommand, Is.Null);
-        }
-
-        [Test]
-        public void GivenPendingAttackOlderThanLimit_NoLateReaction()
+        public void GivenOpenAttack_WhenRoundEndsAndRestarts_ItIsForgotten()
         {
             _coordinator.StartRound();
-            Send(10, AttackPhase.Started, Below); // Dodge: Reacting 0-250, Dodging 250-650, Recovering 650-850
-            At(100);
-            Send(11, AttackPhase.Started);
-
-            At(850);
-
-            Assert.That(_fsm.CurrentState, Is.EqualTo(DefenseState.Observing));
-            Assert.That(_fsm.ActiveCommand, Is.Null);
-        }
-
-        [Test]
-        public void GivenSeveralAttacksWhileBusy_OnlyNewestIsDefendedLate()
-        {
-            _coordinator.StartRound();
-            Send(10, AttackPhase.Started);
-            At(50);
-            Send(11, AttackPhase.Started);
-            At(60);
-            Send(12, AttackPhase.Started);
-            At(70);
-            Send(10, AttackPhase.Ended);
-
-            At(270);
-
-            Assert.That(_fsm.ActiveCommand.AttackId, Is.EqualTo(12));
-        }
-
-        [Test]
-        public void GivenPendingAttackChangedDirection_LateReactionUsesLatestAngle()
-        {
-            _coordinator.StartRound();
-            Send(10, AttackPhase.Started);
-            At(50);
-            Send(11, AttackPhase.Started, Above);
-            At(60);
-            Send(11, AttackPhase.Active, ScreenRight);
-            At(70);
-            Send(10, AttackPhase.Ended);
-
-            At(270);
-
-            Assert.That(_fsm.ActiveCommand.Action, Is.EqualTo(DefenseAction.GuardLeft));
-            Assert.That(_fsm.ActiveCommand.IncomingSector, Is.EqualTo(AttackDirectionSector.East));
-        }
-
-        [Test]
-        public void GivenLowConfidenceAttackWhileBusy_IsNotPending()
-        {
-            _coordinator.StartRound();
-            Send(10, AttackPhase.Started);
-
-            Assert.That(Send(11, AttackPhase.Started, confidence: 0.3f), Is.EqualTo(AttackEventResult.TrackedLowConfidence));
-            Assert.That(_coordinator.PendingAttackId, Is.Null);
-        }
-
-        [Test]
-        public void GivenPendingAttack_WhenRoundEndsAndRestarts_PendingAndOpenAttacksAreCleared()
-        {
-            FeintThenRealAttackWhileRecovering();
+            Send(1, AttackPhase.Started);
 
             _coordinator.EndRound();
             _coordinator.StartRound();
-            At(1000);
 
-            Assert.That(_coordinator.PendingAttackId, Is.Null);
+            Assert.That(Send(1, AttackPhase.Active), Is.EqualTo(AttackEventResult.IgnoredUnknownAttack));
             Assert.That(_fsm.CurrentState, Is.EqualTo(DefenseState.Observing));
-            Assert.That(Send(11, AttackPhase.Active), Is.EqualTo(AttackEventResult.IgnoredUnknownAttack));
         }
     }
 }
