@@ -3,8 +3,8 @@
 - Tarih: 2026-10-22
 - Durum: Accepted
 - Karar sahibi: Atakan
-- Bilgilendirilecek: Yiğit (eksen varsayımı, ivme formatı)
-- Revizyon: 2026-10-23 — saplama kapsamdan çıkarıldı; girdiye anlık ivme eklendi.
+- Bilgilendirilecek: Yiğit (eksen varsayımı)
+- Revizyon: 2026-10-23 — saplama kapsamdan çıkarıldı; girdi kılıç yönü + açısal hız oldu.
 - İlişki: ADR-0007 ve ADR-0008'deki “saldırı algılama ilgili ekip sahibince üretilir”
   maddesinin yerine geçer.
 
@@ -44,19 +44,23 @@ Telefon → (Enes/Alkan) → Yiğit: kılıç hareket örnekleri (x, y, z)
 Yiğit'in kodu Unity içinde çalışır ve Detector'ı ana thread'den, her karede çağırır:
 
 ```text
-OnSwordMotion(direction: x, y, z, acceleration)
-  direction     kılıcın yön vektörü; x yatay, y dikey, z derinlik
-  acceleration  telefonun anlık ivmesi; tek değer mi vektör mü olduğu netleşecek
+OnSwordMotion(direction, angularVelocity)
+  direction        kılıcın yön vektörü (x, y, z); x yatay, y dikey, z derinlik
+  angularVelocity  jiroskoptan gelen açısal hız (x, y, z), rad/s
 ```
+
+Yiğit eşik uygulamaz ve saldırı kavramını bilmez; yalnızca bu iki vektörü verir.
+İvmeölçer kullanılmaz.
 
 - **Zaman ve sıra Yiğit'ten alınmaz.** Yiğit tarafı zaman damgası sağlayamaz. Detector her
   çağrıyı kendi `IClock` saatiyle damgalar; sıra çağrı sırasıdır.
-- **Savuruş yönden çıkarılır.** Kılıcın baktığı yön saldırı yönü değildir; ardışık iki
-  yön arasındaki fark kılıç ucunun hareketini verir:
-  `swingAngle = atan2(Δy, Δx)`, `incomingAngle = Normalize(swingAngle + 180°)`,
-  hız = `|Δyön| / Δt`.
-- **İvme saldırının başlangıcını ve şiddetini güçlendirir.** Ani ivme artışı, açı farkından
-  daha erken bir başlangıç işareti verebilir; eşikler kayıtlarla ayarlanır.
+- **Savuruş açısal hızdan çıkarılır.** Kılıcın baktığı yön saldırı yönü değildir. Kılıç
+  ucunun hızı `uç hızı = açısal hız × yön` (vektör çarpımı) ile bulunur:
+  `swingAngle = atan2(uç.y, uç.x)`, `incomingAngle = Normalize(swingAngle + 180°)`,
+  hız = `|uç hızı|`.
+- **Başlangıç ve bitiş eşikle bulunur.** Hız başlangıç eşiğini geçince `Started`; daha düşük
+  bitiş eşiğinin altında kısa bir sakinleşme süresi kalınca `Ended` (ADR-0008). İki ayrı eşik,
+  tek savuruşun gürültüyle ikiye bölünmesini önler. Eşikler kayıtlarla ayarlanır.
 - **Saplama kapsam dışıdır.** Konum izlenemediği için elin ileri itilmesi güvenilir biçimde
   ayırt edilemez. Her saldırı ekran düzleminde bir savuruş olarak yorumlanır.
 - Detector yön vektörünü birim uzunluğa normalize eder.
@@ -97,7 +101,7 @@ için başlangıç anı gerekir.
 
 - Atakan'ın kapsamı büyür; sinyal işleme (eşik, histerezis, yumuşatma) öğrenilmelidir.
 - Eşikler ve süreler gerçek telefon kayıtları olmadan ayarlanamaz.
-- Hız hesabı kare hızına bağlıdır; düşük veya dalgalı FPS'te yumuşatma gerekebilir.
+- Jiroskop gürültüsü eşik çevresinde titreme yapabilir; yumuşatma gerekebilir.
 - Eksen işaretleri yanlış varsayılırsa sol/sağ ve üst/alt ters çıkar; ilk kayıtla doğrulanmalıdır.
 
 ## Doğrulama

@@ -7,7 +7,7 @@ uygulama görevi değildir. Gerekli bağlantılar **Dış bağımlılık** olara
 ## Atakan'ın teslim edeceği sistem
 
 ```text
-Kılıç yönü + ivme (Yiğit)
+Kılıç yönü + açısal hız (Yiğit)
     ↓
 AttackDetector
     ↓
@@ -39,7 +39,7 @@ Atakan'ın sorumluluğunda olmayanlar:
 - Telefon uygulaması ve socket bağlantısı — **Enes'ten bekleniyor.**
 - Jiroskop/ivmeölçer ve kalibrasyon — **Alkan'dan bekleniyor.**
 - Sensör hareket paketleri — **Alkan'dan bekleniyor.**
-- Her karede kılıç yönü (x, y, z) ve anlık ivme — **Yiğit'ten bekleniyor (ADR-0012).**
+- Her karede kılıç yönü ve açısal hız — **Yiğit'ten bekleniyor (ADR-0012).**
 - Arena, oyuncu ve kılıç — **Yiğit ve Latif'ten bekleniyor.**
 - Animasyon, collider ve blok/hasar/ıska sonucu — **Yiğit ve Latif'ten bekleniyor.**
 - 60 saniyelik sayaç ve skor — **Yiğit ve Latif'ten bekleniyor.**
@@ -135,7 +135,7 @@ sakinleşme süresi ve yumuşatma.
 - Kısa sakinleşme süresiyle tek savuruşun ikiye bölünmesini önlemek.
 - `attackId` üretmek; `Started`, `Active`, `Ended` ve `Cancelled` evrelerini yayımlamak.
 - Hareketten `swingAngle`, `incomingAngle`, `speed` ve `confidence` hesaplamak.
-- İvmeyi saldırının başlangıcını erken yakalamak ve şiddetini ölçmek için kullanmak.
+- Kılıç ucunun hızını `açısal hız × yön` ile hesaplamak.
 - Sentetik hareket dizileri ve kayıtlı telefon verisiyle test etmek.
 
 **Dış bağımlılık**
@@ -295,7 +295,7 @@ sakinleşme süresi ve yumuşatma.
 | Beklenen | Kimden? | Atakan beklerken ne kullanacak? |
 |---|---|---|
 | Zaman damgalı hareket paketi | Alkan | Kaydedilmiş/sahte hareket |
-| Kılıç yönü (x, y, z) ve anlık ivme | Yiğit | Sentetik yön dizileri ve Enes'in uygulamasıyla alınan kayıtlar |
+| Kılıç yönü ve açısal hız | Yiğit | Sentetik yön dizileri ve Enes'in uygulamasıyla alınan kayıtlar |
 | Canlı telefon bağlantısı | Enes | Otomatik testler / kayıt girdisi |
 | Savunma animasyonları | Yiğit ve Latif | Debug sektör göstergesi |
 | Blok/hasar sonucu | Yiğit ve Latif | Sahte `CombatResult` |
