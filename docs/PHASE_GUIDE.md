@@ -7,7 +7,7 @@ uygulama görevi değildir. Gerekli bağlantılar **Dış bağımlılık** olara
 ## Atakan'ın teslim edeceği sistem
 
 ```text
-Kılıç yönü + saplama sinyali (Yiğit)
+Kılıç yönü + ivme (Yiğit)
     ↓
 AttackDetector
     ↓
@@ -39,7 +39,7 @@ Atakan'ın sorumluluğunda olmayanlar:
 - Telefon uygulaması ve socket bağlantısı — **Enes'ten bekleniyor.**
 - Jiroskop/ivmeölçer ve kalibrasyon — **Alkan'dan bekleniyor.**
 - Sensör hareket paketleri — **Alkan'dan bekleniyor.**
-- Her karede kılıç yönü (x, y, z) ve ivmeden algılanan saplama sinyali — **Yiğit'ten bekleniyor (ADR-0012).**
+- Her karede kılıç yönü (x, y, z) ve anlık ivme — **Yiğit'ten bekleniyor (ADR-0012).**
 - Arena, oyuncu ve kılıç — **Yiğit ve Latif'ten bekleniyor.**
 - Animasyon, collider ve blok/hasar/ıska sonucu — **Yiğit ve Latif'ten bekleniyor.**
 - 60 saniyelik sayaç ve skor — **Yiğit ve Latif'ten bekleniyor.**
@@ -130,13 +130,12 @@ sakinleşme süresi ve yumuşatma.
 
 **Atakan'ın işleri**
 
-- ADR-0012'deki eksen ve saplama süresi varsayımlarını ilk gerçek kayıtla doğrulamak.
+- ADR-0012'deki eksen varsayımını ilk gerçek kayıtla doğrulamak.
 - Ayrı başlangıç ve bitiş eşikleriyle saldırının başlangıcını ve bitişini bulmak.
 - Kısa sakinleşme süresiyle tek savuruşun ikiye bölünmesini önlemek.
 - `attackId` üretmek; `Started`, `Active`, `Ended` ve `Cancelled` evrelerini yayımlamak.
 - Hareketten `swingAngle`, `incomingAngle`, `speed` ve `confidence` hesaplamak.
-- Yiğit'ten gelen saplama sinyalini saldırıya çevirmek; hedef yüksekliğini o andaki yönden
-  hesaplamak.
+- İvmeyi saldırının başlangıcını erken yakalamak ve şiddetini ölçmek için kullanmak.
 - Sentetik hareket dizileri ve kayıtlı telefon verisiyle test etmek.
 
 **Dış bağımlılık**
@@ -148,7 +147,7 @@ sakinleşme süresi ve yumuşatma.
 
 - Tek savuruş tam olarak bir `attackId` üretiyor.
 - Eşiğin altındaki titreşim saldırı üretmiyor; kısa hız düşüşü saldırıyı bölmüyor.
-- Kayıtlı savuruş ve saplamalar doğru sayıda ve doğru türde saldırıya dönüşüyor.
+- Kayıtlı savuruşlar doğru sayıda saldırıya dönüşüyor.
 - Atakan bir hareket kaydını örnek örnek izleyip saldırının neden başladığını ve
   bittiğini açıklayabiliyor.
 
@@ -296,7 +295,7 @@ sakinleşme süresi ve yumuşatma.
 | Beklenen | Kimden? | Atakan beklerken ne kullanacak? |
 |---|---|---|
 | Zaman damgalı hareket paketi | Alkan | Kaydedilmiş/sahte hareket |
-| Kılıç yönü (x, y, z) ve saplama sinyali | Yiğit | Sentetik yön dizileri ve Enes'in uygulamasıyla alınan kayıtlar |
+| Kılıç yönü (x, y, z) ve anlık ivme | Yiğit | Sentetik yön dizileri ve Enes'in uygulamasıyla alınan kayıtlar |
 | Canlı telefon bağlantısı | Enes | Otomatik testler / kayıt girdisi |
 | Savunma animasyonları | Yiğit ve Latif | Debug sektör göstergesi |
 | Blok/hasar sonucu | Yiğit ve Latif | Sahte `CombatResult` |

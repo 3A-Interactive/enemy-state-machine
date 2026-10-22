@@ -3,7 +3,8 @@
 - Tarih: 2026-10-22
 - Durum: Accepted
 - Karar sahibi: Atakan
-- Bilgilendirilecek: Yiğit (eksen varsayımı ve saplama süresi)
+- Bilgilendirilecek: Yiğit (eksen varsayımı, ivme formatı)
+- Revizyon: 2026-10-23 — saplama kapsamdan çıkarıldı; girdiye anlık ivme eklendi.
 - İlişki: ADR-0007 ve ADR-0008'deki “saldırı algılama ilgili ekip sahibince üretilir”
   maddesinin yerine geçer.
 
@@ -16,8 +17,10 @@ verdiğini belirtmiştir. Sonuç olarak saldırının başlangıç/bitişini, ki
 ve açısını çıkaran parçayı şu an kimse yazmamaktadır; AI modülünün bütün girdisi bu
 parçaya bağlıdır.
 
-Yiğit, x, y, z değerlerinin kılıcın yönünü ifade ettiğini ve saplamayı ivmeden
-algılayacaklarını bildirmiştir; zaman damgası sağlayamamaktadırlar.
+Yiğit, x, y, z değerlerinin kılıcın yönünü ifade ettiğini ve zaman damgası
+sağlayamadıklarını bildirmiştir. 2026-10-23'te telefonun VR kumandası gibi konum
+izleyemediğini; yalnızca açıyı ve anlık ivmeyi hesaplayabildiklerini, saplama veya fake gibi
+hareket türlerini ayırt edemediklerini belirtmiştir.
 
 ## Karar
 
@@ -31,19 +34,21 @@ Telefon → (Enes/Alkan) → Yiğit: kılıç hareket örnekleri (x, y, z)
 - Yiğit'in sınırı **ham hareket örnekleri akışıdır**. Yiğit saldırı kavramını bilmez.
 - Attack Detector şunlardan sorumludur: başlangıç/bitiş eşikleri ve sakinleşme süresi
   (ADR-0008), `attackId` üretimi, `Started`/`Active`/`Ended`/`Cancelled` evreleri,
-  `swingAngle`/`incomingAngle`, `speed`, `confidence` ve savuruş ile saplamanın
-  ayrılması. Saplamanın savunmadaki karşılığı ayrı bir ADR ile kararlaştırılacaktır.
+  `swingAngle`/`incomingAngle`, `speed` ve `confidence`.
+- Fake, Yiğit'ten etiket olarak beklenmez: başlayan fakat düşmana temas etmeden biten
+  saldırı olarak AI modülünde çıkarılır (ADR-0011).
 - Detector saf C# olarak `EnemyDefense.Runtime` içinde yazılır; `UnityEngine`
   kullanmaz ve sentetik ile kayıtlı hareket verisiyle Edit Mode testlerinden sınanır.
 - `AttackEvent` sözleşmesi (ADR-0005) değişmez; artık üreticisi de Atakan'dır.
 
-### Yiğit ile sınır (2026-10-22'de netleşti)
+### Yiğit ile sınır
 
 Yiğit'in kodu Unity içinde çalışır ve Detector'ı ana thread'den, her karede çağırır:
 
 ```text
-OnSwordDirection(x, y, z)   kılıcın yön vektörü; x yatay, y dikey, z derinlik
-OnStabDetected()            Yiğit tarafı ivmeden saplama algıladığında
+OnSwordMotion(direction: x, y, z, acceleration)
+  direction     kılıcın yön vektörü; x yatay, y dikey, z derinlik
+  acceleration  telefonun anlık ivmesi; tek değer mi vektör mü olduğu netleşecek
 ```
 
 - **Zaman ve sıra Yiğit'ten alınmaz.** Yiğit tarafı zaman damgası sağlayamaz. Detector her
@@ -52,10 +57,10 @@ OnStabDetected()            Yiğit tarafı ivmeden saplama algıladığında
   yön arasındaki fark kılıç ucunun hareketini verir:
   `swingAngle = atan2(Δy, Δx)`, `incomingAngle = Normalize(swingAngle + 180°)`,
   hız = `|Δyön| / Δt`.
-- **Saplama ivmeden Yiğit tarafında algılanır.** Yön vektörü elin ileri itilmesini
-  göstermediği için saplama yönden çıkarılamaz. Detector, saplama sinyali geldiğinde
-  saldırıyı oluşturur; o andaki yön vektörünün y değeri saplamanın hedef yüksekliği için
-  kullanılabilir. Saplamanın savunmadaki karşılığı ayrı bir ADR ile kararlaştırılacaktır.
+- **İvme saldırının başlangıcını ve şiddetini güçlendirir.** Ani ivme artışı, açı farkından
+  daha erken bir başlangıç işareti verebilir; eşikler kayıtlarla ayarlanır.
+- **Saplama kapsam dışıdır.** Konum izlenemediği için elin ileri itilmesi güvenilir biçimde
+  ayırt edilemez. Her saldırı ekran düzleminde bir savuruş olarak yorumlanır.
 - Detector yön vektörünü birim uzunluğa normalize eder.
 
 Kabul edilen varsayımlar (2026-10-22; gerçek veriyle farklı çıkarsa değiştirilir):
@@ -63,11 +68,13 @@ Kabul edilen varsayımlar (2026-10-22; gerçek veriyle farklı çıkarsa değiş
 - **Eksenler: +x sağ, +y yukarı, +z düşmana doğru** (Unity varsayılanı). Yön, oyuncunun
   nötr tutuşta yaptığı kalibrasyona görelidir (ADR-0008); bu referansta aşağı bakan kılıç
   (0, −1, 0) → 270° olur ve README'deki açı standardıyla uyuşur.
-- **Saplama süresi:** Sinyal yalnızca başlangıçta gelir. Detector saplamayı ayarlanabilir
-  sabit bir süre sonunda `Ended` ile bitirir.
 
-Eksen dönüşümü ve saplama süresi Detector içinde tek yerde tutulur; varsayım değişirse
-yalnızca orası güncellenir.
+Eksen dönüşümü Detector içinde tek yerde tutulur; varsayım değişirse yalnızca orası
+güncellenir.
+
+Açık konu: Yiğit tarafının vuruşu kendi kodunda mı algıladığı, algılıyorsa hareketin
+başında mı yoksa en hızlı anında mı algıladığı. Düşmanın darbeden önce tepki verebilmesi
+için başlangıç anı gerekir.
 
 ## Alternatifler
 
@@ -76,7 +83,9 @@ yalnızca orası güncellenir.
 - Telefonun `AttackEvent` üretmesi. ADR-0008'de reddedildi.
 - Zaman damgası ve sıra numarasını Yiğit tarafından almak. Sağlanamadığı ve aynı thread'deki
   çağrılarda gerekmediği için seçilmedi.
-- Saplamayı yön vektöründen çıkarmak. Yön, elin ileri itilmesini göstermediği için seçilmedi.
+- Saplamayı desteklemek. Telefon konum izleyemediği ve Yiğit tarafı saplamayı ayırt
+  edemediği için 2026-10-23'te kapsamdan çıkarıldı; gerekli veri olursa yeni ADR ile
+  yeniden değerlendirilebilir.
 
 ## Sonuçlar
 
@@ -84,7 +93,7 @@ yalnızca orası güncellenir.
 
 - Hareketten savunma kararına kadar bütün yorumlama tek modülde ve tek sorumlu kişidedir.
 - Yiğit'in işi küçülür: yalnızca hareket örneklerini sağlar.
-- Saplama tanıma ve gürültü filtreleri savunma kararıyla tutarlı tasarlanır.
+- Gürültü filtreleri ve fake çıkarımı savunma kararıyla tutarlı tasarlanır.
 
 ### Olumsuz ve riskler
 
@@ -97,8 +106,7 @@ yalnızca orası güncellenir.
 
 - Sentetik tek savuruş tam olarak bir `attackId` üretmelidir.
 - Yukarı bakan kılıcın ucu sağa hareket ettiğinde `incomingAngle` 180° (soldan) olmalıdır.
-- Saplama sinyali tam olarak bir saplama saldırısı üretmelidir.
 - Savuruş sırasındaki kısa hız düşüşü saldırıyı ikiye bölmemelidir.
 - Eşiğin altındaki titreşim saldırı üretmemelidir.
-- Enes'in uygulamasıyla kaydedilen savuruş ve saplamalar, kayıttaki hareket sayısı kadar
-  saldırı üretmelidir.
+- Enes'in uygulamasıyla kaydedilen savuruşlar, kayıttaki hareket sayısı kadar saldırı
+  üretmelidir.

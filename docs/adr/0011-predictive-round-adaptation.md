@@ -30,7 +30,7 @@ bütün ağırlıklar aynı sönüm katsayısıyla çarpılır; eski davranış�
 
 | Sayaç | Neyi sayar? | Boyut |
 |---|---|---|
-| Sıklık | Tamamlanan saldırının geliş sektörü veya saplama (ADR-0013) | 8 + 1 |
+| Sıklık | Tamamlanan saldırının geliş sektörü | 8 |
 | Sıra | Önceki saldırının savunma eylemi → sonraki saldırının savunma eylemi | 4 × 4 |
 | Tehlike | `Hit` alınan saldırının savunma eylemi | 4 |
 | Fake | Temas olmadan biten saldırı / bütün tamamlanan saldırılar | 1 oran |

@@ -20,7 +20,7 @@ yaklaşımını temel alır.
 - Unity 6000.6.6f1 host projesi ve `com.gyroslash.enemydefense` yerel UPM paketi eklendi; çekirdek assembly `UnityEngine` referansı olmadan derlenir.
 - Faz A0 sözleşme türleri eklendi: `AttackEvent`, `DefenseCommand`, `CombatResult`, `DefenseTimingConfig` ve ilgili enum'lar. Geçersiz değerler oluşturma anında reddedilir.
 - Sekiz sektör merkezinden `Started → Active → Ended|Cancelled` dizisi üreten `FakeAttackSource` test double'ı ve 52 Edit Mode testi eklendi.
-- Faz A2: Temel savunma kararı eklendi. `SectorClassifier` açıyı sekiz sektöre çevirir; `DefenseMapping` ADR-0003 tablosunu ve saplama → `Dodge` eşlemesini tutar; `DirectDefenseStrategy` komut üretir; `DefenseCoordinator` ADR-0009 kurallarını ve geç tepkiyi uygular. `AttackEvent` ve `DefenseCommand` `attackType` alanını taşır. 68 yeni test (toplam 184).
+- Faz A2: Temel savunma kararı eklendi. `SectorClassifier` açıyı sekiz sektöre çevirir; `DefenseMapping` ADR-0003 tablosunu tutar; `DirectDefenseStrategy` komut üretir; `DefenseCoordinator` ADR-0009 kurallarını ve geç tepkiyi uygular. Saplama kaldırıldıktan sonra toplam test sayısı 177.
 - Faz A1: Unity'den bağımsız `EnemyDefenseFsm` eklendi. Zamanı `IClock` üzerinden alır, bitiş anlarını state girişinden hesaplar, büyük zaman atlamalarında geçişleri kendi bitiş anlarında zincirler ve her geçişi nedeniyle `Transitioned` olayında yayımlar. `FakeClock` ve 64 yeni FSM testi eklendi (toplam 116).
 
 ### Changed
@@ -50,8 +50,8 @@ yaklaşımını temel alır.
 - [ADR-0009](docs/adr/0009-event-handling-and-timing.md): Karar yalnızca `Started` evresinde verilir; meşgulken gelen saldırı savunmayı kesmez; FSM zamanı enjekte edilen monoton saatten alır.
 - [ADR-0010](docs/adr/0010-unity-host-project-and-package.md): AI modülü Unity 6000.6.6f1 host projesinde yerel UPM paketi olarak geliştirilir ve Edit Mode testleriyle sınanır.
 - [ADR-0009](docs/adr/0009-event-handling-and-timing.md) revizyonu: Meşgulken gelen saldırıya, düşman `Observing`'e döndüğünde hâlâ açıksa geç tepki verilir; güven eşiği, tek not, yaş sınırı ve son açı kurallarıyla gürültü sınırlanır.
-- [ADR-0012](docs/adr/0012-attack-detector-ownership.md): Attack Detector Atakan'ın modülüne alındı; Yiğit'in sınırı kılıç hareket örnekleri (x, y, z) oldu, formatı açık. ADR-0007/0008 buna göre revize edildi; faz rehberine Faz AD eklendi. Sınır netleşti: Yiğit her karede kılıç yön vektörünü ve ivmeden algıladığı saplama sinyalini verir; zaman ve sıra Detector tarafından damgalanır.
-- [ADR-0013](docs/adr/0013-stab-attack.md): Saplama eklendi. `AttackEvent`'e `attackType: Swing | Stab` alanı gelir; saplamaya MVP'de `Dodge` ile cevap verilir; tracker saplamayı ayrı kategori olarak sayar.
+- [ADR-0012](docs/adr/0012-attack-detector-ownership.md): Attack Detector Atakan'ın modülüne alındı; Yiğit'in sınırı kılıç hareket örnekleri (x, y, z) oldu, formatı açık. ADR-0007/0008 buna göre revize edildi; faz rehberine Faz AD eklendi. Sınır netleşti: Yiğit her karede kılıç yön vektörünü ve anlık ivmeyi verir; zaman ve sıra Detector tarafından damgalanır.
+- Saplama kapsamdan çıkarıldı: telefon konum izleyemediği için Yiğit tarafı saplamayı ayırt edemiyor. Bir gün önce eklenen ADR-0013 ve `AttackType` alanı kaldırıldı (git geçmişinde duruyor).
 - [ADR-0006](docs/adr/0006-input-source-independence.md) revizyonu: Klavye/Inspector saldırı üreticisi kaldırıldı; oyuncu yalnızca telefon hareketiyle oynar, test kaynağı `FakeAttackSource`'tur.
 - [ADR-0011](docs/adr/0011-predictive-round-adaptation.md) (Proposed): Adaptasyon sıklık, sıra, hasar ve fake sayaçlarına genişletildi; tahmin hazırlık duruşu ve sınırlı tepki ödülü/cezası olarak kullanılır, savunma eylemi yine güncel saldırıdan seçilir.
 

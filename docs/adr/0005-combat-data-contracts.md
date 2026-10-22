@@ -8,8 +8,6 @@
   `DefenseTimingConfig` tanımlandı. Henüz bu sözleşmeye bağlı kod yoktu.
 - Revizyon: 2026-10-22 — `AttackEvent`'in üreticisi Atakan'ın Attack Detector'ı oldu
   (ADR-0012). Zaman ve sıra alanlarını artık Detector doldurur.
-- Revizyon: 2026-10-22 — `AttackEvent`'e `attackType` eklendi; `DefenseCommand.incomingSector`
-  saplamada boş olur ([ADR-0013](0013-stab-attack.md)).
 
 ## Bağlam
 
@@ -33,7 +31,6 @@ Bütün süreler ve zaman damgaları **tamsayı milisaniyedir**. Açılar derece
 ```text
 attackId            : long    benzersiz saldırı kimliği
 phase               : Started | Active | Ended | Cancelled
-attackType          : Swing | Stab   (ADR-0013)
 swingAngle          : float   kılıcın hareket açısı, [0, 360)
 incomingAngle       : float   saldırının hedefe geliş açısı, [0, 360)
 speed               : float   normalize hız, 0..1
@@ -54,8 +51,7 @@ doldurulur (ADR-0012). Savunma kararı saldırı sırasını `attackId` ve evre 
 
 ```text
 attackId            : long    yanıt verilen saldırı
-attackType          : Swing | Stab   (ADR-0013)
-incomingSector      : AttackDirectionSector?  saldırının geldiği sektör; saplamada boş
+incomingSector      : AttackDirectionSector  saldırının geldiği sektör
 action              : GuardLeft | GuardRight | GuardUp | Dodge
 reactionDelayMs     : int     savunmaya başlamadan önceki süre, >= 0
 activeDurationMs    : int     blok penceresinin süresi, > 0

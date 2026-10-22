@@ -62,7 +62,7 @@ flowchart TB
     R -->|Tur Sıfırlama| Tracker
 
     %% Saldırı hattı
-    P --> M --> K -->|Kılıç yönü x, y, z + saplama sinyali| D
+    P --> M --> K -->|Kılıç yönü x, y, z + ivme| D
     D -->|AttackEvent| Tracker
     D -->|AttackEvent| Strategy
     TestSrc -.->|Sahte AttackEvent| Strategy

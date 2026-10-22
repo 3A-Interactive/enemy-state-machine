@@ -41,7 +41,7 @@ flowchart TB
     R -->|Tur Sıfırlama| Tracker
 
     %% Saldırı hattı
-    P --> M --> K -->|Kılıç yönü x, y, z + saplama sinyali| D
+    P --> M --> K -->|Kılıç yönü x, y, z + ivme| D
     D -->|AttackEvent| Tracker
     D -->|AttackEvent| Strategy
     TestSrc -.->|Sahte AttackEvent| Strategy
@@ -67,8 +67,8 @@ AttackEvent → PlayerPatternTracker → DefenseDecisionStrategy
 ### Attack Detector
 
 Yiğit'in her karede verdiği kılıç yönünden (x, y, z) savuruşları çıkarır: başlangıç/bitiş
-eşikleri, `attackId`, saldırı evreleri, açı, hız ve güven. Saplamayı Yiğit tarafı ivmeden
-algılar; Detector bu sinyali saldırıya çevirir (ADR-0012).
+eşikleri, `attackId`, saldırı evreleri, açı, hız ve güven. Fake'i, başlayıp düşmana
+temas etmeden biten saldırı olarak çıkarır (ADR-0012).
 
 ### Player Pattern Tracker
 
@@ -93,7 +93,7 @@ ayrıntılarını bilmez.
 
 | Harici sistem | Sağlaması gereken | Beklenen ekip |
 |---|---|---|
-| Sword Motion Adapter | Her karede kılıç yönü (x, y, z) ve saplama sinyali (ADR-0012) | Yiğit |
+| Sword Motion Adapter | Her karede kılıç yönü (x, y, z) ve anlık ivme (ADR-0012) | Yiğit |
 | Round Manager | Tur olayları | Yiğit ve Latif |
 | Combat Resolver | `Blocked`, `Hit`, `Missed` | Yiğit ve Latif |
 | Animator Adapter | State/sektöre uygun görsel | Yiğit ve Latif |
