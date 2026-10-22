@@ -35,8 +35,6 @@ Telefon → (Enes/Alkan) → Yiğit: kılıç hareket örnekleri (x, y, z)
 - Attack Detector şunlardan sorumludur: başlangıç/bitiş eşikleri ve sakinleşme süresi
   (ADR-0008), `attackId` üretimi, `Started`/`Active`/`Ended`/`Cancelled` evreleri,
   `swingAngle`/`incomingAngle`, `speed` ve `confidence`.
-- Fake, Yiğit'ten etiket olarak beklenmez: başlayan fakat düşmana temas etmeden biten
-  saldırı olarak AI modülünde çıkarılır (ADR-0011).
 - Detector saf C# olarak `EnemyDefense.Runtime` içinde yazılır; `UnityEngine`
   kullanmaz ve sentetik ile kayıtlı hareket verisiyle Edit Mode testlerinden sınanır.
 - `AttackEvent` sözleşmesi (ADR-0005) değişmez; artık üreticisi de Atakan'dır.
@@ -93,7 +91,7 @@ için başlangıç anı gerekir.
 
 - Hareketten savunma kararına kadar bütün yorumlama tek modülde ve tek sorumlu kişidedir.
 - Yiğit'in işi küçülür: yalnızca hareket örneklerini sağlar.
-- Gürültü filtreleri ve fake çıkarımı savunma kararıyla tutarlı tasarlanır.
+- Gürültü filtreleri savunma kararıyla tutarlı tasarlanır.
 
 ### Olumsuz ve riskler
 

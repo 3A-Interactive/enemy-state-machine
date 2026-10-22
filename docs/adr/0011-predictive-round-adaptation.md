@@ -3,7 +3,8 @@
 - Tarih: 2026-10-22
 - Durum: Proposed
 - Karar sahibi: Atakan
-- Onay bekleyen: Yiğit ve Latif (hazırlık duruşu animasyonu ve “temas yok” sonucu)
+- Onay bekleyen: Yiğit ve Latif (hazırlık duruşu animasyonu)
+- Revizyon: 2026-10-23 — fake sayacı ve fake temkini basitlik için kaldırıldı.
 - İlişki: ADR-0004'ü genişletir; ADR-0004'ün sınırları (model yok, tur başında sıfırlama,
   güncel saldırının ana sinyal olması) aynen geçerlidir.
 
@@ -15,15 +16,14 @@ iki sorunu vardır:
 
 - Onlarca milisaniyelik hız farkı oyuncu tarafından fark edilmez; düşmanın “öğrendiği”
   hissedilmez.
-- Saldırıların sırası, düşmanın hasar aldığı yönler ve oyuncunun fake alışkanlığı
-  kullanılmaz.
+- Saldırıların sırası ve düşmanın hasar aldığı yönler kullanılmaz.
 
 Eğitilmiş model kullanılmayacaktır (ADR-0004). 60 saniyelik bir turda yalnızca birkaç
 düzine saldırı olur; yöntem bu kadar az veriyle çalışmalıdır.
 
 ## Karar
 
-### Öğrenilen bilgiler: dört sayaç
+### Öğrenilen bilgiler: üç sayaç
 
 `PlayerPatternTracker` yalnızca sayma ve sönümleme yapar. Her tamamlanan saldırıdan sonra
 bütün ağırlıklar aynı sönüm katsayısıyla çarpılır; eski davranışın etkisi azalır.
@@ -33,7 +33,6 @@ bütün ağırlıklar aynı sönüm katsayısıyla çarpılır; eski davranış�
 | Sıklık | Tamamlanan saldırının geliş sektörü | 8 |
 | Sıra | Önceki saldırının savunma eylemi → sonraki saldırının savunma eylemi | 4 × 4 |
 | Tehlike | `Hit` alınan saldırının savunma eylemi | 4 |
-| Fake | Temas olmadan biten saldırı / bütün tamamlanan saldırılar | 1 oran |
 
 Sıra sayacı sekiz sektör yerine dört savunma eylemiyle tutulur. 8 × 8 = 64 hücre bir
 turda dolmaz; 4 × 4 = 16 hücre dolabilir.
@@ -61,9 +60,6 @@ Düşman `Observing` durumundayken bir sonraki saldırının savunma eylemi tahm
   kısalır. Kısalma profil güveniyle orantılıdır ve üst sınırı vardır.
 - **Yanlış tahmin:** Hazırlık yapılmış ama saldırı başka eylem gerektiriyorsa tepki süresi
   uzar. Uzamanın da üst sınırı vardır.
-- **Fake temkini:** Fake oranı yükseldikçe savunma başlatmak için gereken asgari saldırı
-  güveni sınırlı biçimde artar. Düşman fake'e daha az atlar, fakat hızlı ve küçük gerçek
-  saldırılara karşı zayıflar.
 
 ### Değişmeyen sınırlar
 
@@ -82,8 +78,8 @@ Düşman `Observing` durumundayken bir sonraki saldırının savunma eylemi tahm
 
 - A1 (FSM) ve A2 (temel strateji) değişmez.
 - A3: `Observing` sırasında hazırlık eylemi Unity'ye bildirilir.
-- A4: Dört sayaç ve tahmin `PlayerPatternTracker` içinde uygulanır.
-- A5: Adaptif strateji tahmini tepki süresine ve fake temkinine çevirir.
+- A4: Üç sayaç ve tahmin `PlayerPatternTracker` içinde uygulanır.
+- A5: Adaptif strateji tahmini tepki süresine çevirir.
 
 ## Alternatifler
 
@@ -92,6 +88,8 @@ Düşman `Observing` durumundayken bir sonraki saldırının savunma eylemi tahm
 - Eğitilmiş model (MLP, LSTM, PPO). ADR-0004'te reddedildi.
 - Tahmine göre savunma eylemini önceden seçmek. Düşmanın saldırıyı görmeden doğru savunması
   haksız hissettireceği için seçilmedi.
+- Fake sayacı ve fake temkini. Temas olmadan biten saldırıların oranına göre düşmanı
+  temkinli yapıyordu; basitlik için 2026-10-23'te kaldırıldı.
 - Profili turlar arasında aktarmak. ADR-0004'teki sıfırlama kuralı korunuyor; oyun
   testlerinden sonra yeniden değerlendirilebilir.
 
@@ -107,9 +105,6 @@ Düşman `Observing` durumundayken bir sonraki saldırının savunma eylemi tahm
 ### Olumsuz ve riskler
 
 - Hazırlık duruşu Yiğit/Latif'ten ek animasyon veya poz gerektirir.
-- Fake sayacı, Combat Resolver'ın “kaçınıldı” (`Missed`) ile “kılıç düşmana hiç ulaşmadı”
-  durumlarını ayırmasını gerektirir. Bu ayrım ADR-0005'te henüz tanımlı değildir ve
-  Yiğit/Latif ile netleştirilmelidir.
 - Fazla güçlü ayarlar düşmanı haksız veya tahmin edilebilir yapabilir.
 - Kısa turlarda veri azdır; sistem çoğu zaman sıklık sayacına geri düşebilir.
 
@@ -122,4 +117,3 @@ Sahte oyuncu profilleriyle, adaptasyon açık ve kapalı karşılaştırılır:
 - **Örüntüsünü değiştiren oyuncu:** değişiklikten sonra düşman hasar almaya devam etmelidir.
 - **Rastgele oyuncu:** adaptasyon belirgin avantaj sağlamamalı; yanlış tahmin cezası
   düşmanı temel stratejiden belirgin biçimde zayıf yapmamalıdır.
-- **Sürekli fake atan oyuncu:** fake oranı ve savunma için gereken asgari güven yükselmelidir.

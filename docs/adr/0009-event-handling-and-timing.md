@@ -4,7 +4,7 @@
 - Durum: Accepted
 - Karar sahibi: Atakan
 - Entegrasyon incelemesi: Yiğit ve Latif (dövüş ve tur olayları), Enes (zaman damgası)
-- Revizyon: 2026-10-22 — meşgulken gelen saldırı için geç tepki ve gürültü kuralları eklendi.
+- Revizyon: 2026-10-23 — 2026-10-22'de eklenen geç tepki, basitlik için kaldırıldı.
 
 ## Bağlam
 
@@ -44,21 +44,9 @@ olmadan FSM testleri yazılamaz.
 
 - **Düşük güven:** `Started` güveni eşiğin altındaysa savunma başlamaz; saldırı yine
   izlenir ve `Ended` gelirse tracker'a sayılır.
-- **Meşgulken yeni saldırı:** FSM `Observing` dışındayken gelen yeni `Started` mevcut
-  savunmayı kesmez ve hemen savunma başlatmaz; saldırı izlenir ve tracker'a sayılır. Bu,
-  kombo saldırılarının düşmana isabet edebilmesini bilinçli olarak sağlar.
-- **Geç tepki:** Meşgulken gelen saldırı karar katmanında “bekleyen saldırı” olarak not
-  alınır. FSM `Observing` durumuna döndüğünde bekleyen saldırı hâlâ açıksa savunma o anda
-  başlar; tepki süresi bu andan sayılır. Fake + yavaş gerçek saldırı böylece garanti
-  isabet olmaz, fake + hızlı gerçek saldırı ise işe yaramaya devam eder. Gürültüye karşı:
-  - Yalnızca güveni `minConfidence` eşiğini geçen saldırı not alınır.
-  - Tek not tutulur; daha yeni bir saldırı eskisinin yerine geçer.
-  - Not, saldırının `Ended` veya `Cancelled` olayıyla silinir.
-  - `Started` anından bu yana `maxPendingAgeMs` geçtiyse not geçersizdir; kaybolan
-    `Ended` paketi hayalet saldırıya tepki oluşturmaz.
-  - Sektör ve eylem saldırının son `Active` açısından hesaplanır.
-
-  Geç tepki FSM'i değiştirmez; karar katmanının (A2) görevidir.
+- **Meşgulken yeni saldırı:** FSM `Observing` dışındayken başlayan saldırı mevcut savunmayı
+  kesmez ve hiçbir zaman savunulmaz; yalnızca izlenir ve tracker'a sayılır. Bu, kombo
+  saldırılarının düşmana isabet edebilmesini bilinçli olarak sağlar.
 - **Dövüş sonucu:** FSM yalnızca etkin savunmasının `attackId` değerine ait
   `CombatResult` ile geçiş yapar. Diğer kimliklerin sonuçlarını dövüş katmanı işler.
   `Dodging` sırasında `Hit` kaçınmayı keser; `Missed` başarılı kaçınmadır ve kaçınma
@@ -75,8 +63,9 @@ olmadan FSM testleri yazılamaz.
   fakat düşmanın darbeden önce tepki vermesini geciktirir; MVP'de seçilmedi.
 - Meşgulken yeni saldırının mevcut savunmayı kesmesi. Düşmanı kombolara karşı aşırı
   güçlü yapabileceği ve FSM'i karmaşıklaştırdığı için seçilmedi.
-- Meşgulken gelen saldırıyı tamamen yok saymak. Fake'ten sonra ne kadar yavaş vurulursa
-  vurulsun isabeti garanti ettiği için seçilmedi.
+- Geç tepki: meşgulken başlayan saldırıya, düşman boşa çıktığında hâlâ sürüyorsa tepki
+  vermek. Fake + yavaş gerçek saldırının garanti isabet olmasını önlüyordu; bekleyen saldırı,
+  yaş sınırı ve gürültü kuralları gerektirdiği için 2026-10-23'te basitlik adına kaldırıldı.
 - FSM zamanlamasını `receivedTimestampMs` ile yapmak. Unity'de bu değer ana thread
   dışında farklı saatten damgalanabildiği için seçilmedi.
 - `Tick(deltaMs)` ile süre biriktirmek.
@@ -95,7 +84,8 @@ olmadan FSM testleri yazılamaz.
   gerçek kayıtlarla ölçülmelidir.
 - Korumayı kaldırma animasyonu `Reacting` state'i içinde başlar; Animator adaptörünün
   bunu bilmesi için A3'te ek bildirim gerekebilir.
-- Kombo davranışı oyun testinde fazla kolay bulunursa yeniden değerlendirilmelidir.
+- Oyuncu fake hareketle düşmanı toparlanmaya sokup hemen gerçek saldırı yaparsa isabet
+  garantidir. Oyun testinde fazla kolay bulunursa geç tepki yeniden değerlendirilir.
 
 ## Doğrulama
 
@@ -105,7 +95,5 @@ olmadan FSM testleri yazılamaz.
 - `Reacting` sırasında farklı kimlikli `Started` mevcut savunmayı değiştirmemelidir.
 - `Dodging` sırasında `Ended` geldiğinde state `dodgeDurationMs` dolana kadar
   `Dodging` kalmalıdır.
-- Bekleyen saldırı FSM `Observing` durumuna dönmeden `Ended` olursa savunma
-  başlamamalıdır; hâlâ açıksa `Observing` anında başlamalıdır.
-- `maxPendingAgeMs` süresini aşan veya güveni eşiğin altındaki bekleyen saldırıya tepki
-  verilmemelidir.
+- Meşgulken başlayan saldırı, düşman `Observing` durumuna döndükten sonra da
+  savunulmamalıdır.

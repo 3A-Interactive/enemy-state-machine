@@ -67,8 +67,7 @@ AttackEvent → PlayerPatternTracker → DefenseDecisionStrategy
 ### Attack Detector
 
 Yiğit'in her karede verdiği kılıç yönünden (x, y, z) savuruşları çıkarır: başlangıç/bitiş
-eşikleri, `attackId`, saldırı evreleri, açı, hız ve güven. Fake'i, başlayıp düşmana
-temas etmeden biten saldırı olarak çıkarır (ADR-0012).
+eşikleri, `attackId`, saldırı evreleri, açı, hız ve güven. (ADR-0012)
 
 ### Player Pattern Tracker
 
