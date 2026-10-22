@@ -1,0 +1,23 @@
+# Unity tarafından üretilen klasörler
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/TestResults/
+
+# IDE tarafından üretilen proje dosyaları
+*.csproj
+*.sln
+*.slnx
+*.user
+.vs/
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+.claude
