@@ -35,10 +35,9 @@ namespace EnemyDefense.Tests.Decision
             _fsm.Transitioned += _transitions.Add;
         }
 
-        private AttackEvent Event(
-            long id, AttackPhase phase, float angle = Above, float confidence = 0.9f, AttackType type = AttackType.Swing)
+        private AttackEvent Event(long id, AttackPhase phase, float angle = Above, float confidence = 0.9f)
         {
-            return new AttackEvent(id, phase, type, (angle + 180f) % 360f, angle, 0.7f, confidence, _clock.NowMs, _clock.NowMs, 0);
+            return new AttackEvent(id, phase, (angle + 180f) % 360f, angle, 0.7f, confidence, _clock.NowMs, _clock.NowMs, 0);
         }
 
         private AttackEventResult Send(long id, AttackPhase phase, float angle = Above, float confidence = 0.9f)
@@ -71,18 +70,6 @@ namespace EnemyDefense.Tests.Decision
             Assert.That(_fsm.CurrentState, Is.EqualTo(DefenseState.Reacting));
             Assert.That(_fsm.ActiveCommand.Action, Is.EqualTo(DefenseAction.GuardLeft));
             Assert.That(_fsm.ActiveCommand.IncomingSector, Is.EqualTo(AttackDirectionSector.East));
-        }
-
-        [Test]
-        public void GivenObserving_WhenStabStarts_DodgesWithoutSector()
-        {
-            _coordinator.StartRound();
-
-            var result = _coordinator.OnAttackEvent(Event(1, AttackPhase.Started, type: AttackType.Stab));
-
-            Assert.That(result, Is.EqualTo(AttackEventResult.DefenseStarted));
-            Assert.That(_fsm.ActiveCommand.Action, Is.EqualTo(DefenseAction.Dodge));
-            Assert.That(_fsm.ActiveCommand.IncomingSector, Is.Null);
         }
 
         [Test]

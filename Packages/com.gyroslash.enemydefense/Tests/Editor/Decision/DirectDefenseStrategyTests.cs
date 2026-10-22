@@ -10,18 +10,17 @@ namespace EnemyDefense.Tests.Decision
         private readonly DirectDefenseStrategy _strategy = new DirectDefenseStrategy(
             DefenseMapping.MvpDefault, new DecisionConfig(0.5f, 250, 300, 600));
 
-        private static AttackEvent Started(AttackType type, float incomingAngle, float confidence = 0.8f)
+        private static AttackEvent Started(float incomingAngle, float confidence = 0.8f)
         {
-            return new AttackEvent(7, AttackPhase.Started, type, 0f, incomingAngle, 0.7f, confidence, 0, 0, 0);
+            return new AttackEvent(7, AttackPhase.Started, 0f, incomingAngle, 0.7f, confidence, 0, 0, 0);
         }
 
         [Test]
         public void GivenSwingFromAbove_CommandsGuardUpWithConfigTiming()
         {
-            var command = _strategy.Decide(Started(AttackType.Swing, 90f, confidence: 0.8f));
+            var command = _strategy.Decide(Started(90f, confidence: 0.8f));
 
             Assert.That(command.AttackId, Is.EqualTo(7));
-            Assert.That(command.AttackType, Is.EqualTo(AttackType.Swing));
             Assert.That(command.IncomingSector, Is.EqualTo(AttackDirectionSector.North));
             Assert.That(command.Action, Is.EqualTo(DefenseAction.GuardUp));
             Assert.That(command.ReactionDelayMs, Is.EqualTo(250));
@@ -32,19 +31,9 @@ namespace EnemyDefense.Tests.Decision
         [Test]
         public void GivenSwingFromBelow_CommandsDodge()
         {
-            var command = _strategy.Decide(Started(AttackType.Swing, 270f));
+            var command = _strategy.Decide(Started(270f));
 
             Assert.That(command.IncomingSector, Is.EqualTo(AttackDirectionSector.South));
-            Assert.That(command.Action, Is.EqualTo(DefenseAction.Dodge));
-        }
-
-        [Test]
-        public void GivenStab_CommandsDodgeWithoutSectorRegardlessOfAngle()
-        {
-            var command = _strategy.Decide(Started(AttackType.Stab, 90f));
-
-            Assert.That(command.AttackType, Is.EqualTo(AttackType.Stab));
-            Assert.That(command.IncomingSector, Is.Null);
             Assert.That(command.Action, Is.EqualTo(DefenseAction.Dodge));
         }
 

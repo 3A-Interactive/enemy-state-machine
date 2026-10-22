@@ -4,7 +4,7 @@ using EnemyDefense.Domain;
 namespace EnemyDefense.Decision
 {
     /// <summary>
-    /// Adaptasyon kullanmayan temel strateji: eylemi yalnızca saldırının açısı ve türü belirler,
+    /// Adaptasyon kullanmayan temel strateji: eylemi yalnızca saldırının açısı belirler,
     /// tepki süresi sabittir.
     /// </summary>
     public sealed class DirectDefenseStrategy : IDefenseStrategy
@@ -23,23 +23,12 @@ namespace EnemyDefense.Decision
             if (latest == null)
                 throw new ArgumentNullException(nameof(latest));
 
-            AttackDirectionSector? sector = null;
-            DefenseAction action;
-            if (latest.AttackType == AttackType.Stab)
-            {
-                action = _mapping.StabAction;
-            }
-            else
-            {
-                sector = SectorClassifier.Classify(latest.IncomingAngle);
-                action = _mapping.ForSwing(sector.Value);
-            }
+            var sector = SectorClassifier.Classify(latest.IncomingAngle);
 
             return new DefenseCommand(
                 latest.AttackId,
-                latest.AttackType,
                 sector,
-                action,
+                _mapping.ActionFor(sector),
                 _config.ReactionDelayMs,
                 _config.ActiveDurationMs,
                 latest.Confidence);

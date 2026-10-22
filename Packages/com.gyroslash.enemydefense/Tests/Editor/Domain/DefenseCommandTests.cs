@@ -13,44 +13,20 @@ namespace EnemyDefense.Tests.Domain
             int activeDurationMs = 300,
             float confidence = 0.8f)
         {
-            return new DefenseCommand(42, AttackType.Swing, sector, action, reactionDelayMs, activeDurationMs, confidence);
+            return new DefenseCommand(42, sector, action, reactionDelayMs, activeDurationMs, confidence);
         }
 
         [Test]
         public void GivenValidValues_ExposesThemUnchanged()
         {
-            var command = new DefenseCommand(
-                42, AttackType.Swing, AttackDirectionSector.South, DefenseAction.Dodge, 250, 300, 0.8f);
+            var command = new DefenseCommand(42, AttackDirectionSector.South, DefenseAction.Dodge, 250, 300, 0.8f);
 
             Assert.That(command.AttackId, Is.EqualTo(42));
-            Assert.That(command.AttackType, Is.EqualTo(AttackType.Swing));
             Assert.That(command.IncomingSector, Is.EqualTo(AttackDirectionSector.South));
             Assert.That(command.Action, Is.EqualTo(DefenseAction.Dodge));
             Assert.That(command.ReactionDelayMs, Is.EqualTo(250));
             Assert.That(command.ActiveDurationMs, Is.EqualTo(300));
             Assert.That(command.Confidence, Is.EqualTo(0.8f));
-        }
-
-        [Test]
-        public void GivenStabWithoutSector_IsAccepted()
-        {
-            var command = new DefenseCommand(42, AttackType.Stab, null, DefenseAction.Dodge, 250, 300, 0.8f);
-
-            Assert.That(command.IncomingSector, Is.Null);
-        }
-
-        [Test]
-        public void GivenSwingWithoutSector_IsRejected()
-        {
-            Assert.Throws<ArgumentException>(
-                () => new DefenseCommand(42, AttackType.Swing, null, DefenseAction.GuardUp, 250, 300, 0.8f));
-        }
-
-        [Test]
-        public void GivenStabWithSector_IsRejected()
-        {
-            Assert.Throws<ArgumentException>(
-                () => new DefenseCommand(42, AttackType.Stab, AttackDirectionSector.North, DefenseAction.Dodge, 250, 300, 0.8f));
         }
 
         [Test]
@@ -81,12 +57,10 @@ namespace EnemyDefense.Tests.Domain
         }
 
         [Test]
-        public void GivenUndefinedTypeActionOrSector_IsRejected()
+        public void GivenUndefinedActionOrSector_IsRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => Create(action: (DefenseAction)99));
             Assert.Throws<ArgumentOutOfRangeException>(() => Create(sector: (AttackDirectionSector)8));
-            Assert.Throws<ArgumentOutOfRangeException>(
-                () => new DefenseCommand(42, (AttackType)99, AttackDirectionSector.North, DefenseAction.GuardUp, 250, 300, 0.8f));
         }
     }
 }

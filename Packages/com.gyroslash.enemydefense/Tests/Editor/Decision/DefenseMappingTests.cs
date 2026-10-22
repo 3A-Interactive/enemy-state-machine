@@ -18,7 +18,7 @@ namespace EnemyDefense.Tests.Decision
         [TestCase(AttackDirectionSector.SouthEast, DefenseAction.GuardLeft)]
         public void MvpDefault_MatchesAdr0003Table(AttackDirectionSector sector, DefenseAction expected)
         {
-            Assert.That(DefenseMapping.MvpDefault.ForSwing(sector), Is.EqualTo(expected));
+            Assert.That(DefenseMapping.MvpDefault.ActionFor(sector), Is.EqualTo(expected));
         }
 
         [Test]
@@ -26,13 +26,7 @@ namespace EnemyDefense.Tests.Decision
         {
             var sector = SectorClassifier.Classify(0f);
 
-            Assert.That(DefenseMapping.MvpDefault.ForSwing(sector), Is.EqualTo(DefenseAction.GuardLeft));
-        }
-
-        [Test]
-        public void MvpDefault_StabIsDodged()
-        {
-            Assert.That(DefenseMapping.MvpDefault.StabAction, Is.EqualTo(DefenseAction.Dodge));
+            Assert.That(DefenseMapping.MvpDefault.ActionFor(sector), Is.EqualTo(DefenseAction.GuardLeft));
         }
 
         [Test]
@@ -43,13 +37,13 @@ namespace EnemyDefense.Tests.Decision
                 { AttackDirectionSector.East, DefenseAction.GuardLeft }
             };
 
-            Assert.Throws<ArgumentException>(() => new DefenseMapping(incomplete, DefenseAction.Dodge));
+            Assert.Throws<ArgumentException>(() => new DefenseMapping(incomplete));
         }
 
         [Test]
         public void GivenNullTable_IsRejected()
         {
-            Assert.Throws<ArgumentNullException>(() => new DefenseMapping(null, DefenseAction.Dodge));
+            Assert.Throws<ArgumentNullException>(() => new DefenseMapping(null));
         }
     }
 }
