@@ -13,16 +13,17 @@ namespace EnemyDefense.Tests.Domain
             float speed = 0.5f,
             float confidence = 0.9f)
         {
-            return new AttackEvent(42, phase, swingAngle, incomingAngle, speed, confidence, 100, 200, 7);
+            return new AttackEvent(42, phase, AttackType.Swing, swingAngle, incomingAngle, speed, confidence, 100, 200, 7);
         }
 
         [Test]
         public void GivenValidValues_ExposesThemUnchanged()
         {
-            var attack = new AttackEvent(42, AttackPhase.Active, 270f, 90f, 0.5f, 0.9f, 100, 200, 7);
+            var attack = new AttackEvent(42, AttackPhase.Active, AttackType.Stab, 270f, 90f, 0.5f, 0.9f, 100, 200, 7);
 
             Assert.That(attack.AttackId, Is.EqualTo(42));
             Assert.That(attack.Phase, Is.EqualTo(AttackPhase.Active));
+            Assert.That(attack.AttackType, Is.EqualTo(AttackType.Stab));
             Assert.That(attack.SwingAngle, Is.EqualTo(270f));
             Assert.That(attack.IncomingAngle, Is.EqualTo(90f));
             Assert.That(attack.Speed, Is.EqualTo(0.5f));
@@ -84,6 +85,13 @@ namespace EnemyDefense.Tests.Domain
         public void GivenUndefinedPhase_IsRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => Create(phase: (AttackPhase)99));
+        }
+
+        [Test]
+        public void GivenUndefinedAttackType_IsRejected()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(
+                () => new AttackEvent(42, AttackPhase.Started, (AttackType)99, 270f, 90f, 0.5f, 0.9f, 0, 0, 0));
         }
 
         [Test]

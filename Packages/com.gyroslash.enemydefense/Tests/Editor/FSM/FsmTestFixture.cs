@@ -37,13 +37,13 @@ namespace EnemyDefense.Tests.FSM
         protected static DefenseCommand Guard(long attackId, int reactionMs = ReactionMs)
         {
             return new DefenseCommand(
-                attackId, AttackDirectionSector.East, DefenseAction.GuardLeft, reactionMs, ActiveWindowMs, 0.9f);
+                attackId, AttackType.Swing, AttackDirectionSector.East, DefenseAction.GuardLeft, reactionMs, ActiveWindowMs, 0.9f);
         }
 
         protected static DefenseCommand Dodge(long attackId, int reactionMs = ReactionMs)
         {
             return new DefenseCommand(
-                attackId, AttackDirectionSector.South, DefenseAction.Dodge, reactionMs, ActiveWindowMs, 0.9f);
+                attackId, AttackType.Swing, AttackDirectionSector.South, DefenseAction.Dodge, reactionMs, ActiveWindowMs, 0.9f);
         }
 
         protected void AdvanceAndTick(long ms)

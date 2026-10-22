@@ -73,6 +73,7 @@ namespace EnemyDefense.Tests.TestDoubles
             return new AttackEvent(
                 attackId,
                 phase,
+                AttackType.Swing,
                 swingAngle,
                 incomingAngle,
                 speed,

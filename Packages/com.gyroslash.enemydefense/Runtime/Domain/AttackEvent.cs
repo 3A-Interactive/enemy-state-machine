@@ -11,6 +11,7 @@ namespace EnemyDefense.Domain
         public AttackEvent(
             long attackId,
             AttackPhase phase,
+            AttackType attackType,
             float swingAngle,
             float incomingAngle,
             float speed,
@@ -20,6 +21,7 @@ namespace EnemyDefense.Domain
             long sequenceNumber)
         {
             ContractGuard.Defined(phase, nameof(phase));
+            ContractGuard.Defined(attackType, nameof(attackType));
             ContractGuard.Angle(swingAngle, nameof(swingAngle));
             ContractGuard.Angle(incomingAngle, nameof(incomingAngle));
             ContractGuard.UnitInterval(speed, nameof(speed));
@@ -27,6 +29,7 @@ namespace EnemyDefense.Domain
 
             AttackId = attackId;
             Phase = phase;
+            AttackType = attackType;
             SwingAngle = swingAngle;
             IncomingAngle = incomingAngle;
             Speed = speed;
@@ -38,8 +41,9 @@ namespace EnemyDefense.Domain
 
         public long AttackId { get; }
         public AttackPhase Phase { get; }
+        public AttackType AttackType { get; }
 
-        /// <summary>Kılıcın hareket ettiği yön, derece.</summary>
+        /// <summary>Kılıcın hareket ettiği yön, derece. Saplamada yalnızca debug içindir.</summary>
         public float SwingAngle { get; }
 
         /// <summary>Saldırının düşmana geldiği taraf, derece. Savunma kararı yalnızca bunu kullanır.</summary>
@@ -59,7 +63,7 @@ namespace EnemyDefense.Domain
         public override string ToString()
         {
             return FormattableString.Invariant(
-                $"AttackEvent(id={AttackId}, phase={Phase}, incoming={IncomingAngle:0.##}°, swing={SwingAngle:0.##}°, speed={Speed:0.##}, confidence={Confidence:0.##}, seq={SequenceNumber})");
+                $"AttackEvent(id={AttackId}, phase={Phase}, type={AttackType}, incoming={IncomingAngle:0.##}°, swing={SwingAngle:0.##}°, speed={Speed:0.##}, confidence={Confidence:0.##}, seq={SequenceNumber})");
         }
     }
 }
