@@ -20,7 +20,8 @@ saplamayı ifade edemez.
 - `AttackEvent`'e `attackType : Swing | Stab` alanı eklenir.
 - `Stab` olaylarında açı alanları savunma kararında kullanılmaz. Detector bu alanlara
   kılıcın ekran düzlemindeki bakış açısını yazar; yalnızca debug içindir.
-- `DefenseCommand.incomingSector` isteğe bağlı olur: `Swing` için zorunlu, `Stab` için boş.
+- `DefenseCommand` da `attackType` taşır; `incomingSector` isteğe bağlı olur: `Swing` için
+  zorunlu, `Stab` için boş. Komut bu kuralı oluşturma anında denetler.
 
 ### Yaşam döngüsü
 

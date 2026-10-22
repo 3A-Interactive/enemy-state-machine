@@ -162,7 +162,9 @@ sakinleşme süresi ve yumuşatma.
   `AttackDirectionSector` değerinden birine çevirmek.
 - Geliş sektörünü `GuardLeft`, `GuardRight`, `GuardUp` veya `Dodge` eylemine
   eşlemek.
-- Sektör sınırlarında titremeyi önleyecek kararlı sınıflandırmayı tasarlamak.
+- Sektör sınırlarında titremeyi önleyecek kararlı sınıflandırmayı tasarlamak. Karar
+  saldırı başına bir kez verildiği için MVP'de titreme oluşmaz ve histerezis gerekmez;
+  sınır açısı saat yönünün tersindeki sektöre aittir.
 - Adaptasyon kullanmayan `DirectDefenseStrategy` oluşturmak.
 - Hız, güven ve saldırı evresinden tepki süresi hesaplamak.
 - Aynı `attackId` için ikinci kararın FSM'i yeniden başlatmasını engellemek.

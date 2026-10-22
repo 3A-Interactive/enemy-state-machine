@@ -147,7 +147,8 @@ Runtime/                       EnemyDefense.Runtime (UnityEngine referansı kapa
   Timing/        ✓ IClock
   FSM/           ✓ EnemyDefenseFsm, DefenseState, TransitionReason, StateTransition (A1)
   Detection/       AttackDetector (AD)
-  Decision/        DirectDefenseStrategy, AdaptiveDefenseStrategy (A2, A5)
+  Decision/      ✓ SectorClassifier, DefenseMapping, DirectDefenseStrategy, DefenseCoordinator (A2)
+                   AdaptiveDefenseStrategy (A5)
   Adaptation/      PlayerPatternTracker (A4)
 Integration/                   Unity bileşenleri; ayrı, UnityEngine kullanan assembly (A3)
 Tests/Editor/    ✓ Edit Mode testleri ve test doubles (FakeAttackSource, FakeClock)

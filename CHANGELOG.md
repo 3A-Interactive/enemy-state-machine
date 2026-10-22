@@ -20,6 +20,7 @@ yaklaşımını temel alır.
 - Unity 6000.6.6f1 host projesi ve `com.gyroslash.enemydefense` yerel UPM paketi eklendi; çekirdek assembly `UnityEngine` referansı olmadan derlenir.
 - Faz A0 sözleşme türleri eklendi: `AttackEvent`, `DefenseCommand`, `CombatResult`, `DefenseTimingConfig` ve ilgili enum'lar. Geçersiz değerler oluşturma anında reddedilir.
 - Sekiz sektör merkezinden `Started → Active → Ended|Cancelled` dizisi üreten `FakeAttackSource` test double'ı ve 52 Edit Mode testi eklendi.
+- Faz A2: Temel savunma kararı eklendi. `SectorClassifier` açıyı sekiz sektöre çevirir; `DefenseMapping` ADR-0003 tablosunu ve saplama → `Dodge` eşlemesini tutar; `DirectDefenseStrategy` komut üretir; `DefenseCoordinator` ADR-0009 kurallarını ve geç tepkiyi uygular. `AttackEvent` ve `DefenseCommand` `attackType` alanını taşır. 68 yeni test (toplam 184).
 - Faz A1: Unity'den bağımsız `EnemyDefenseFsm` eklendi. Zamanı `IClock` üzerinden alır, bitiş anlarını state girişinden hesaplar, büyük zaman atlamalarında geçişleri kendi bitiş anlarında zincirler ve her geçişi nedeniyle `Transitioned` olayında yayımlar. `FakeClock` ve 64 yeni FSM testi eklendi (toplam 116).
 
 ### Changed

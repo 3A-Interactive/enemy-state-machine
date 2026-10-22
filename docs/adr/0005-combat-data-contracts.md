@@ -33,6 +33,7 @@ Bütün süreler ve zaman damgaları **tamsayı milisaniyedir**. Açılar derece
 ```text
 attackId            : long    benzersiz saldırı kimliği
 phase               : Started | Active | Ended | Cancelled
+attackType          : Swing | Stab   (ADR-0013)
 swingAngle          : float   kılıcın hareket açısı, [0, 360)
 incomingAngle       : float   saldırının hedefe geliş açısı, [0, 360)
 speed               : float   normalize hız, 0..1
@@ -53,7 +54,8 @@ doldurulur (ADR-0012). Savunma kararı saldırı sırasını `attackId` ve evre 
 
 ```text
 attackId            : long    yanıt verilen saldırı
-incomingSector      : AttackDirectionSector  saldırının geldiği sektör
+attackType          : Swing | Stab   (ADR-0013)
+incomingSector      : AttackDirectionSector?  saldırının geldiği sektör; saplamada boş
 action              : GuardLeft | GuardRight | GuardUp | Dodge
 reactionDelayMs     : int     savunmaya başlamadan önceki süre, >= 0
 activeDurationMs    : int     blok penceresinin süresi, > 0
