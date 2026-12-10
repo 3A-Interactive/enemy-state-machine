@@ -18,6 +18,7 @@ namespace EnemyDefense.Decision
 
         private readonly HashSet<long> _openAttackIds = new HashSet<long>();
         private readonly HashSet<long> _closedAttackIds = new HashSet<long>();
+        private readonly HashSet<long> _resolvedAttackIds = new HashSet<long>();
 
         public DefenseCoordinator(EnemyDefenseFsm fsm, IDefenseStrategy strategy, DecisionConfig config)
         {
@@ -47,6 +48,33 @@ namespace EnemyDefense.Decision
         public bool OnCombatResult(CombatResult result)
         {
             return _fsm.OnCombatResult(result);
+        }
+
+        /// <summary>
+        /// Kılıç düşmana değdi (plan-v2: Yiğit temas olayını attackId ile yollar). Sonuç, temas anındaki
+        /// savunmaya göre belirlenir: bu saldırıya karşı Guarding → Blocked, Dodging → Missed, diğer
+        /// durumlar → Hit. Sonuç FSM'e uygulanır ve hasar/skor için çağırana döner.
+        /// Tur dışında, düşman KO iken veya aynı saldırının tekrar temasında null döner (çift hasar yok).
+        /// </summary>
+        public CombatResult OnContact(long attackId)
+        {
+            _fsm.Tick();
+            var state = _fsm.CurrentState;
+            if (state == DefenseState.Inactive || state == DefenseState.KnockedOut)
+                return null;
+            if (!_resolvedAttackIds.Add(attackId))
+                return null;
+
+            var isActiveAttack = _fsm.ActiveCommand != null && _fsm.ActiveCommand.AttackId == attackId;
+            var outcome = CombatOutcome.Hit;
+            if (isActiveAttack && state == DefenseState.Guarding)
+                outcome = CombatOutcome.Blocked;
+            else if (isActiveAttack && state == DefenseState.Dodging)
+                outcome = CombatOutcome.Missed;
+
+            var result = new CombatResult(attackId, outcome);
+            _fsm.OnCombatResult(result);
+            return result;
         }
 
         public bool OnKnockedOut()
@@ -111,6 +139,7 @@ namespace EnemyDefense.Decision
         {
             _openAttackIds.Clear();
             _closedAttackIds.Clear();
+            _resolvedAttackIds.Clear();
         }
     }
 }
